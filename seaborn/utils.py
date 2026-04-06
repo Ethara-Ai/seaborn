@@ -42,106 +42,17 @@ def ci_to_errsize(cis, heights):
         format as argument for plt.bar
 
     """
-    cis = np.atleast_2d(cis).reshape(2, -1)
-    heights = np.atleast_1d(heights)
-    errsize = []
-    for i, (low, high) in enumerate(np.transpose(cis)):
-        h = heights[i]
-        elow = h - low
-        ehigh = high - h
-        errsize.append([elow, ehigh])
-
-    errsize = np.asarray(errsize).T
-    return errsize
+    pass
 
 
 def _draw_figure(fig):
     """Force draw of a matplotlib figure, accounting for back-compat."""
-    # See https://github.com/matplotlib/matplotlib/issues/19197 for context
-    fig.canvas.draw()
-    if fig.stale:
-        try:
-            fig.draw(fig.canvas.get_renderer())
-        except AttributeError:
-            pass
+    pass
 
 
 def _default_color(method, hue, color, kws, saturation=1):
     """If needed, get a default color by using the matplotlib property cycle."""
-
-    if hue is not None:
-        # This warning is probably user-friendly, but it's currently triggered
-        # in a FacetGrid context and I don't want to mess with that logic right now
-        #  if color is not None:
-        #      msg = "`color` is ignored when `hue` is assigned."
-        #      warnings.warn(msg)
-        return None
-
-    kws = kws.copy()
-    kws.pop("label", None)
-
-    if color is not None:
-        if saturation < 1:
-            color = desaturate(color, saturation)
-        return color
-
-    elif method.__name__ == "plot":
-
-        color = normalize_kwargs(kws, mpl.lines.Line2D).get("color")
-        scout, = method([], [], scalex=False, scaley=False, color=color)
-        color = scout.get_color()
-        scout.remove()
-
-    elif method.__name__ == "scatter":
-
-        # Matplotlib will raise if the size of x/y don't match s/c,
-        # and the latter might be in the kws dict
-        scout_size = max(
-            np.atleast_1d(kws.get(key, [])).shape[0]
-            for key in ["s", "c", "fc", "facecolor", "facecolors"]
-        )
-        scout_x = scout_y = np.full(scout_size, np.nan)
-
-        scout = method(scout_x, scout_y, **kws)
-        facecolors = scout.get_facecolors()
-
-        if not len(facecolors):
-            # Handle bug in matplotlib <= 3.2 (I think)
-            # This will limit the ability to use non color= kwargs to specify
-            # a color in versions of matplotlib with the bug, but trying to
-            # work out what the user wanted by re-implementing the broken logic
-            # of inspecting the kwargs is probably too brittle.
-            single_color = False
-        else:
-            single_color = np.unique(facecolors, axis=0).shape[0] == 1
-
-        # Allow the user to specify an array of colors through various kwargs
-        if "c" not in kws and single_color:
-            color = to_rgb(facecolors[0])
-
-        scout.remove()
-
-    elif method.__name__ == "bar":
-
-        # bar() needs masked, not empty data, to generate a patch
-        scout, = method([np.nan], [np.nan], **kws)
-        color = to_rgb(scout.get_facecolor())
-        scout.remove()
-        # Axes.bar adds both a patch and a container
-        method.__self__.containers.pop(-1)
-
-    elif method.__name__ == "fill_between":
-
-        kws = normalize_kwargs(kws, mpl.collections.PolyCollection)
-        scout = method([], [], **kws)
-        facecolor = scout.get_facecolor()
-        color = to_rgb(facecolor[0])
-        scout.remove()
-
-    if saturation < 1:
-        color = desaturate(color, saturation)
-
-    return color
+    pass
 
 
 def desaturate(color, prop):
@@ -160,27 +71,7 @@ def desaturate(color, prop):
         desaturated color code in RGB tuple representation
 
     """
-    # Check inputs
-    if not 0 <= prop <= 1:
-        raise ValueError("prop must be between 0 and 1")
-
-    # Get rgb tuple rep
-    rgb = to_rgb(color)
-
-    # Short circuit to avoid floating point issues
-    if prop == 1:
-        return rgb
-
-    # Convert to hls
-    h, l, s = colorsys.rgb_to_hls(*rgb)
-
-    # Desaturate the saturation channel
-    s *= prop
-
-    # Convert back to rgb
-    new_color = colorsys.hls_to_rgb(h, l, s)
-
-    return new_color
+    pass
 
 
 def saturate(color):
@@ -197,7 +88,7 @@ def saturate(color):
         saturated color code in RGB tuple representation
 
     """
-    return set_hls_values(color, s=1)
+    pass
 
 
 def set_hls_values(color, h=None, l=None, s=None):  # noqa
@@ -216,15 +107,7 @@ def set_hls_values(color, h=None, l=None, s=None):  # noqa
         new color code in RGB tuple representation
 
     """
-    # Get an RGB tuple representation
-    rgb = to_rgb(color)
-    vals = list(colorsys.rgb_to_hls(*rgb))
-    for i, val in enumerate([h, l, s]):
-        if val is not None:
-            vals[i] = val
-
-    rgb = colorsys.hls_to_rgb(*vals)
-    return rgb
+    pass
 
 
 def axlabel(xlabel, ylabel, **kwargs):
@@ -233,11 +116,7 @@ def axlabel(xlabel, ylabel, **kwargs):
     DEPRECATED: will be removed in a future version.
 
     """
-    msg = "This function is deprecated and will be removed in a future version"
-    warnings.warn(msg, FutureWarning)
-    ax = plt.gca()
-    ax.set_xlabel(xlabel, **kwargs)
-    ax.set_ylabel(ylabel, **kwargs)
+    pass
 
 
 def remove_na(vector):
@@ -254,7 +133,7 @@ def remove_na(vector):
         Vector of data with null values removed. May be a copy or a view.
 
     """
-    return vector[pd.notnull(vector)]
+    pass
 
 
 def get_color_cycle():
@@ -270,8 +149,7 @@ def get_color_cycle():
         List of matplotlib colors in the current cycle, or dark gray if
         the current color cycle is empty.
     """
-    cycler = mpl.rcParams['axes.prop_cycle']
-    return cycler.by_key()['color'] if 'color' in cycler.keys else [".15"]
+    pass
 
 
 def despine(fig=None, ax=None, top=True, right=True, left=False,
@@ -477,17 +355,12 @@ def move_legend(obj, loc, **kwargs):
 
 def _kde_support(data, bw, gridsize, cut, clip):
     """Establish support for a kernel density estimate."""
-    support_min = max(data.min() - bw * cut, clip[0])
-    support_max = min(data.max() + bw * cut, clip[1])
-    support = np.linspace(support_min, support_max, gridsize)
-
-    return support
+    pass
 
 
 def ci(a, which=95, axis=None):
     """Return a percentile range from an array of values."""
-    p = 50 - which / 2, 50 + which / 2
-    return np.nanpercentile(a, p, axis)
+    pass
 
 
 def get_dataset_names():
@@ -496,11 +369,7 @@ def get_dataset_names():
     Requires an internet connection.
 
     """
-    with urlopen(DATASET_NAMES_URL) as resp:
-        txt = resp.read()
-
-    dataset_names = [name.strip() for name in txt.decode().split("\n")]
-    return list(filter(None, dataset_names))
+    pass
 
 
 def get_data_home(data_home=None):
@@ -513,12 +382,7 @@ def get_data_home(data_home=None):
     or otherwise default to an OS-appropriate user cache location.
 
     """
-    if data_home is None:
-        data_home = os.environ.get("SEABORN_DATA", user_cache_dir("seaborn"))
-    data_home = os.path.expanduser(data_home)
-    if not os.path.exists(data_home):
-        os.makedirs(data_home)
-    return data_home
+    pass
 
 
 def load_dataset(name, cache=True, data_home=None, **kws):
@@ -642,15 +506,7 @@ def axis_ticklabels_overlap(labels):
         True if any of the labels overlap.
 
     """
-    if not labels:
-        return False
-    try:
-        bboxes = [l.get_window_extent() for l in labels]
-        overlaps = [b.count_overlaps(bboxes) for b in bboxes]
-        return max(overlaps) > 1
-    except RuntimeError:
-        # Issue on macos backend raises an error in the above code
-        return False
+    pass
 
 
 def axes_ticklabels_overlap(ax):
@@ -666,34 +522,12 @@ def axes_ticklabels_overlap(ax):
         True when the labels on that axis overlap.
 
     """
-    return (axis_ticklabels_overlap(ax.get_xticklabels()),
-            axis_ticklabels_overlap(ax.get_yticklabels()))
+    pass
 
 
 def locator_to_legend_entries(locator, limits, dtype):
     """Return levels and formatted levels for brief numeric legends."""
-    raw_levels = locator.tick_values(*limits).astype(dtype)
-
-    # The locator can return ticks outside the limits, clip them here
-    raw_levels = [l for l in raw_levels if l >= limits[0] and l <= limits[1]]
-
-    class dummy_axis:
-        def get_view_interval(self):
-            return limits
-
-    if isinstance(locator, mpl.ticker.LogLocator):
-        formatter = mpl.ticker.LogFormatter()
-    else:
-        formatter = mpl.ticker.ScalarFormatter()
-        # Avoid having an offset/scientific notation which we don't currently
-        # have any way of representing in the legend
-        formatter.set_useOffset(False)
-        formatter.set_scientific(False)
-    formatter.axis = dummy_axis()
-
-    formatted_levels = formatter.format_ticks(raw_levels)
-
-    return raw_levels, formatted_levels
+    pass
 
 
 def relative_luminance(color):
@@ -709,13 +543,7 @@ def relative_luminance(color):
     luminance : float(s) between 0 and 1
 
     """
-    rgb = mpl.colors.colorConverter.to_rgba_array(color)[:, :3]
-    rgb = np.where(rgb <= .03928, rgb / 12.92, ((rgb + .055) / 1.055) ** 2.4)
-    lum = rgb.dot([.2126, .7152, .0722])
-    try:
-        return lum.item()
-    except ValueError:
-        return lum
+    pass
 
 
 def to_utf8(obj):
@@ -739,45 +567,17 @@ def to_utf8(obj):
         UTF-8-decoded string representation of ``obj``
 
     """
-    if isinstance(obj, str):
-        return obj
-    try:
-        return obj.decode(encoding="utf-8")
-    except AttributeError:  # obj is not bytes-like
-        return str(obj)
+    pass
 
 
 def _check_argument(param, options, value, prefix=False):
     """Raise if value for param is not in options."""
-    if prefix and value is not None:
-        failure = not any(value.startswith(p) for p in options if isinstance(p, str))
-    else:
-        failure = value not in options
-    if failure:
-        raise ValueError(
-            f"The value for `{param}` must be one of {options}, "
-            f"but {repr(value)} was passed."
-        )
-    return value
+    pass
 
 
 def _assign_default_kwargs(kws, call_func, source_func):
     """Assign default kwargs for call_func using values from source_func."""
-    # This exists so that axes-level functions and figure-level functions can
-    # both call a Plotter method while having the default kwargs be defined in
-    # the signature of the axes-level function.
-    # An alternative would be to have a decorator on the method that sets its
-    # defaults based on those defined in the axes-level function.
-    # Then the figure-level function would not need to worry about defaults.
-    # I am not sure which is better.
-    needed = inspect.signature(call_func).parameters
-    defaults = inspect.signature(source_func).parameters
-
-    for param in needed:
-        if param in defaults and param not in kws:
-            kws[param] = defaults[param].default
-
-    return kws
+    pass
 
 
 def adjust_legend_subtitles(legend):
@@ -787,17 +587,7 @@ def adjust_legend_subtitles(legend):
     Note: This function is not part of the public API and may be changed or removed.
 
     """
-    # Legend title not in rcParams until 3.0
-    font_size = plt.rcParams.get("legend.title_fontsize", None)
-    hpackers = legend.findobj(mpl.offsetbox.VPacker)[0].get_children()
-    for hpack in hpackers:
-        draw_area, text_area = hpack.get_children()
-        handles = draw_area.get_children()
-        if not all(artist.get_visible() for artist in handles):
-            draw_area.set_width(0)
-            for text in text_area.get_children():
-                if font_size is not None:
-                    text.set_size(font_size)
+    pass
 
 
 def _deprecate_ci(errorbar, ci):
@@ -809,46 +599,18 @@ def _deprecate_ci(errorbar, ci):
     (and extracted from kwargs) after one cycle.
 
     """
-    if ci is not deprecated and ci != "deprecated":
-        if ci is None:
-            errorbar = None
-        elif ci == "sd":
-            errorbar = "sd"
-        else:
-            errorbar = ("ci", ci)
-        msg = (
-            "\n\nThe `ci` parameter is deprecated. "
-            f"Use `errorbar={repr(errorbar)}` for the same effect.\n"
-        )
-        warnings.warn(msg, FutureWarning, stacklevel=3)
-
-    return errorbar
+    pass
 
 
 def _get_transform_functions(ax, axis):
     """Return the forward and inverse transforms for a given axis."""
-    axis_obj = getattr(ax, f"{axis}axis")
-    transform = axis_obj.get_transform()
-    return transform.transform, transform.inverted().transform
+    pass
 
 
 @contextmanager
 def _disable_autolayout():
     """Context manager for preventing rc-controlled auto-layout behavior."""
-    # This is a workaround for an issue in matplotlib, for details see
-    # https://github.com/mwaskom/seaborn/issues/2914
-    # The only affect of this rcParam is to set the default value for
-    # layout= in plt.figure, so we could just do that instead.
-    # But then we would need to own the complexity of the transition
-    # from tight_layout=True -> layout="tight". This seems easier,
-    # but can be removed when (if) that is simpler on the matplotlib side,
-    # or if the layout algorithms are improved to handle figure legends.
-    orig_val = mpl.rcParams["figure.autolayout"]
-    try:
-        mpl.rcParams["figure.autolayout"] = False
-        yield
-    finally:
-        mpl.rcParams["figure.autolayout"] = orig_val
+    pass
 
 
 def _version_predates(lib: ModuleType, version: str) -> bool:
@@ -858,40 +620,9 @@ def _version_predates(lib: ModuleType, version: str) -> bool:
 
 def _scatter_legend_artist(**kws):
 
-    kws = normalize_kwargs(kws, mpl.collections.PathCollection)
-
-    edgecolor = kws.pop("edgecolor", None)
-    rc = mpl.rcParams
-    line_kws = {
-        "linestyle": "",
-        "marker": kws.pop("marker", "o"),
-        "markersize": np.sqrt(kws.pop("s", rc["lines.markersize"] ** 2)),
-        "markerfacecolor": kws.pop("facecolor", kws.get("color")),
-        "markeredgewidth": kws.pop("linewidth", 0),
-        **kws,
-    }
-
-    if edgecolor is not None:
-        if edgecolor == "face":
-            line_kws["markeredgecolor"] = line_kws["markerfacecolor"]
-        else:
-            line_kws["markeredgecolor"] = edgecolor
-
-    return mpl.lines.Line2D([], [], **line_kws)
+    pass
 
 
 def _get_patch_legend_artist(fill):
 
-    def legend_artist(**kws):
-
-        color = kws.pop("color", None)
-        if color is not None:
-            if fill:
-                kws["facecolor"] = color
-            else:
-                kws["edgecolor"] = color
-                kws["facecolor"] = "none"
-
-        return mpl.patches.Rectangle((0, 0), 0, 0, **kws)
-
-    return legend_artist
+    pass

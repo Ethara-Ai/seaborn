@@ -74,49 +74,16 @@ class _ColorPalette(list):
 
     def as_hex(self):
         """Return a color palette with hex codes instead of RGB values."""
-        hex = [mpl.colors.rgb2hex(rgb) for rgb in self]
-        return _ColorPalette(hex)
+        pass
 
     def _repr_html_(self):
         """Rich display of the color palette in an HTML frontend."""
-        s = 55
-        n = len(self)
-        html = f'<svg  width="{n * s}" height="{s}">'
-        for i, c in enumerate(self.as_hex()):
-            html += (
-                f'<rect x="{i * s}" y="0" width="{s}" height="{s}" style="fill:{c};'
-                'stroke-width:2;stroke:rgb(255,255,255)"/>'
-            )
-        html += '</svg>'
-        return html
+        pass
 
 
 def _patch_colormap_display():
     """Simplify the rich display of matplotlib color maps in a notebook."""
-    def _repr_png_(self):
-        """Generate a PNG representation of the Colormap."""
-        import io
-        from PIL import Image
-        import numpy as np
-        IMAGE_SIZE = (400, 50)
-        X = np.tile(np.linspace(0, 1, IMAGE_SIZE[0]), (IMAGE_SIZE[1], 1))
-        pixels = self(X, bytes=True)
-        png_bytes = io.BytesIO()
-        Image.fromarray(pixels).save(png_bytes, format='png')
-        return png_bytes.getvalue()
-
-    def _repr_html_(self):
-        """Generate an HTML representation of the Colormap."""
-        import base64
-        png_bytes = self._repr_png_()
-        png_base64 = base64.b64encode(png_bytes).decode('ascii')
-        return ('<img '
-                + 'alt="' + self.name + ' color map" '
-                + 'title="' + self.name + '"'
-                + 'src="data:image/png;base64,' + png_base64 + '">')
-
-    mpl.colors.Colormap._repr_png_ = _repr_png_
-    mpl.colors.Colormap._repr_html_ = _repr_html_
+    pass
 
 
 def color_palette(palette=None, n_colors=None, desat=None, as_cmap=False):
@@ -296,17 +263,7 @@ def hls_palette(n_colors=6, h=.01, l=.6, s=.65, as_cmap=False):  # noqa
     .. include:: ../docstrings/hls_palette.rst
 
     """
-    if as_cmap:
-        n_colors = 256
-    hues = np.linspace(0, 1, int(n_colors) + 1)[:-1]
-    hues += h
-    hues %= 1
-    hues -= hues.astype(int)
-    palette = [colorsys.hls_to_rgb(h_i, l, s) for h_i in hues]
-    if as_cmap:
-        return mpl.colors.ListedColormap(palette, "hls")
-    else:
-        return _ColorPalette(palette)
+    pass
 
 
 def husl_palette(n_colors=6, h=.01, s=.9, l=.65, as_cmap=False):  # noqa
@@ -391,43 +348,12 @@ def mpl_palette(name, n_colors=6, as_cmap=False):
     .. include:: ../docstrings/mpl_palette.rst
 
     """
-    if name.endswith("_d"):
-        sub_name = name[:-2]
-        if sub_name.endswith("_r"):
-            reverse = True
-            sub_name = sub_name[:-2]
-        else:
-            reverse = False
-        pal = color_palette(sub_name, 2) + ["#333333"]
-        if reverse:
-            pal = pal[::-1]
-        cmap = blend_palette(pal, n_colors, as_cmap=True)
-    else:
-        cmap = get_colormap(name)
-
-    if name in MPL_QUAL_PALS:
-        bins = np.linspace(0, 1, MPL_QUAL_PALS[name])[:n_colors]
-    else:
-        bins = np.linspace(0, 1, int(n_colors) + 2)[1:-1]
-    palette = list(map(tuple, cmap(bins)[:, :3]))
-
-    if as_cmap:
-        return cmap
-    else:
-        return _ColorPalette(palette)
+    pass
 
 
 def _color_to_rgb(color, input):
     """Add some more flexibility to color choices."""
-    if input == "hls":
-        color = colorsys.hls_to_rgb(*color)
-    elif input == "husl":
-        color = husl.husl_to_rgb(*color)
-        color = tuple(np.clip(color, 0, 1))
-    elif input == "xkcd":
-        color = xkcd_rgb[color]
-
-    return mpl.colors.to_rgb(color)
+    pass
 
 
 def dark_palette(color, n_colors=6, reverse=False, as_cmap=False, input="rgb"):
@@ -473,12 +399,7 @@ def dark_palette(color, n_colors=6, reverse=False, as_cmap=False, input="rgb"):
     .. include:: ../docstrings/dark_palette.rst
 
     """
-    rgb = _color_to_rgb(color, input)
-    hue, sat, _ = husl.rgb_to_husl(*rgb)
-    gray_s, gray_l = .15 * sat, 15
-    gray = _color_to_rgb((hue, gray_s, gray_l), input="husl")
-    colors = [rgb, gray] if reverse else [gray, rgb]
-    return blend_palette(colors, n_colors, as_cmap)
+    pass
 
 
 def light_palette(color, n_colors=6, reverse=False, as_cmap=False, input="rgb"):
@@ -521,12 +442,7 @@ def light_palette(color, n_colors=6, reverse=False, as_cmap=False, input="rgb"):
     .. include:: ../docstrings/light_palette.rst
 
     """
-    rgb = _color_to_rgb(color, input)
-    hue, sat, _ = husl.rgb_to_husl(*rgb)
-    gray_s, gray_l = .15 * sat, 95
-    gray = _color_to_rgb((hue, gray_s, gray_l), input="husl")
-    colors = [rgb, gray] if reverse else [gray, rgb]
-    return blend_palette(colors, n_colors, as_cmap)
+    pass
 
 
 def diverging_palette(h_neg, h_pos, s=75, l=50, sep=1, n=6,  # noqa
@@ -631,8 +547,7 @@ def xkcd_palette(colors):
     crayon_palette : Make a palette with Crayola crayon colors.
 
     """
-    palette = [xkcd_rgb[name] for name in colors]
-    return color_palette(palette, len(palette))
+    pass
 
 
 def crayon_palette(colors):
@@ -658,8 +573,7 @@ def crayon_palette(colors):
     xkcd_palette : Make a palette with named colors from the XKCD color survey.
 
     """
-    palette = [crayons[name] for name in colors]
-    return color_palette(palette, len(palette))
+    pass
 
 
 def cubehelix_palette(n_colors=6, start=0, rot=.4, gamma=1.0, hue=0.8,
@@ -723,19 +637,7 @@ def cubehelix_palette(n_colors=6, start=0, rot=.4, gamma=1.0, hue=0.8,
     """
     def get_color_function(p0, p1):
         # Copied from matplotlib because it lives in private module
-        def color(x):
-            # Apply gamma factor to emphasise low or high intensity values
-            xg = x ** gamma
-
-            # Calculate amplitude and angle of deviation from the black
-            # to white diagonal in the plane of constant
-            # perceived intensity.
-            a = hue * xg * (1 - xg) / 2
-
-            phi = 2 * np.pi * (start / 3 + rot * x)
-
-            return xg + a * (p0 * np.cos(phi) + p1 * np.sin(phi))
-        return color
+        pass
 
     cdict = {
         "red": get_color_function(-0.14861, 1.78277),
@@ -763,37 +665,7 @@ def cubehelix_palette(n_colors=6, start=0, rot=.4, gamma=1.0, hue=0.8,
 
 def _parse_cubehelix_args(argstr):
     """Turn stringified cubehelix params into args/kwargs."""
-
-    if argstr.startswith("ch:"):
-        argstr = argstr[3:]
-
-    if argstr.endswith("_r"):
-        reverse = True
-        argstr = argstr[:-2]
-    else:
-        reverse = False
-
-    if not argstr:
-        return [], {"reverse": reverse}
-
-    all_args = argstr.split(",")
-
-    args = [float(a.strip(" ")) for a in all_args if "=" not in a]
-
-    kwargs = [a.split("=") for a in all_args if "=" in a]
-    kwargs = {k.strip(" "): float(v.strip(" ")) for k, v in kwargs}
-
-    kwarg_map = dict(
-        s="start", r="rot", g="gamma",
-        h="hue", l="light", d="dark",  # noqa: E741
-    )
-
-    kwargs = {kwarg_map.get(k, k): v for k, v in kwargs.items()}
-
-    if reverse:
-        kwargs["reverse"] = True
-
-    return args, kwargs
+    pass
 
 
 def set_color_codes(palette="deep"):

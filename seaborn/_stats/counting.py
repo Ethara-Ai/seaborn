@@ -122,81 +122,23 @@ class Hist(Stat):
 
     def _define_bin_edges(self, vals, weight, bins, binwidth, binrange, discrete):
         """Inner function that takes bin parameters as arguments."""
-        vals = vals.replace(-np.inf, np.nan).replace(np.inf, np.nan).dropna()
-
-        if binrange is None:
-            start, stop = vals.min(), vals.max()
-        else:
-            start, stop = binrange
-
-        if discrete:
-            bin_edges = np.arange(start - .5, stop + 1.5)
-        else:
-            if binwidth is not None:
-                bins = int(round((stop - start) / binwidth))
-            bin_edges = np.histogram_bin_edges(vals, bins, binrange, weight)
-
-        # TODO warning or cap on too many bins?
-
-        return bin_edges
+        pass
 
     def _define_bin_params(self, data, orient, scale_type):
         """Given data, return numpy.histogram parameters to define bins."""
-        vals = data[orient]
-        weights = data.get("weight", None)
-
-        # TODO We'll want this for ordinal / discrete scales too
-        # (Do we need discrete as a parameter or just infer from scale?)
-        discrete = self.discrete or scale_type == "nominal"
-
-        bin_edges = self._define_bin_edges(
-            vals, weights, self.bins, self.binwidth, self.binrange, discrete,
-        )
-
-        if isinstance(self.bins, (str, int)):
-            n_bins = len(bin_edges) - 1
-            bin_range = bin_edges.min(), bin_edges.max()
-            bin_kws = dict(bins=n_bins, range=bin_range)
-        else:
-            bin_kws = dict(bins=bin_edges)
-
-        return bin_kws
+        pass
 
     def _get_bins_and_eval(self, data, orient, groupby, scale_type):
 
-        bin_kws = self._define_bin_params(data, orient, scale_type)
-        return groupby.apply(data, self._eval, orient, bin_kws)
+        pass
 
     def _eval(self, data, orient, bin_kws):
 
-        vals = data[orient]
-        weights = data.get("weight", None)
-
-        density = self.stat == "density"
-        hist, edges = np.histogram(vals, **bin_kws, weights=weights, density=density)
-
-        width = np.diff(edges)
-        center = edges[:-1] + width / 2
-
-        return pd.DataFrame({orient: center, "count": hist, "space": width})
+        pass
 
     def _normalize(self, data):
 
-        hist = data["count"]
-        if self.stat == "probability" or self.stat == "proportion":
-            hist = hist.astype(float) / hist.sum()
-        elif self.stat == "percent":
-            hist = hist.astype(float) / hist.sum() * 100
-        elif self.stat == "frequency":
-            hist = hist.astype(float) / data["space"]
-
-        if self.cumulative:
-            if self.stat in ["density", "frequency"]:
-                hist = (hist * data["space"]).cumsum()
-            else:
-                hist = hist.cumsum()
-
-        return data.assign(**{self.stat: hist})
+        pass
 
     def __call__(
         self, data: DataFrame, groupby: GroupBy, orient: str, scales: dict[str, Scale],

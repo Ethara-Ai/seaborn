@@ -21,17 +21,7 @@ class PolyFit(Stat):
 
     def _fit_predict(self, data):
 
-        x = data["x"]
-        y = data["y"]
-        if x.nunique() <= self.order:
-            # TODO warn?
-            xx = yy = []
-        else:
-            p = np.polyfit(x, y, self.order)
-            xx = np.linspace(x.min(), x.max(), self.gridsize)
-            yy = np.polyval(p, xx)
-
-        return pd.DataFrame(dict(x=xx, y=yy))
+        pass
 
     # TODO we should have a way of identifying the method that will be applied
     # and then only define __call__ on a base-class of stats with this pattern

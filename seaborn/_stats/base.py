@@ -32,27 +32,13 @@ class Stat:
 
     def _check_param_one_of(self, param: str, options: Iterable[Any]) -> None:
         """Raise when parameter value is not one of a specified set."""
-        value = getattr(self, param)
-        if value not in options:
-            *most, last = options
-            option_str = ", ".join(f"{x!r}" for x in most[:-1]) + f" or {last!r}"
-            err = " ".join([
-                f"The `{param}` parameter for `{self.__class__.__name__}` must be",
-                f"one of {option_str}; not {value!r}.",
-            ])
-            raise ValueError(err)
+        pass
 
     def _check_grouping_vars(
         self, param: str, data_vars: list[str], stacklevel: int = 2,
     ) -> None:
         """Warn if vars are named in parameter without being present in the data."""
-        param_vars = getattr(self, param)
-        undefined = set(param_vars) - set(data_vars)
-        if undefined:
-            param = f"{self.__class__.__name__}.{param}"
-            names = ", ".join(f"{x!r}" for x in undefined)
-            msg = f"Undefined variable(s) passed for {param}: {names}."
-            warnings.warn(msg, stacklevel=stacklevel)
+        pass
 
     def __call__(
         self,

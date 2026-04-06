@@ -50,16 +50,7 @@ def pop_recursive(d, key, default=None):
     >>> d
     {'a': {'b': 1}}
     """
-    nested = key.split('.')
-    current = d
-    for k in nested[:-1]:
-        if hasattr(current, 'get'):
-            current = current.get(k, {})
-        else:
-            return default
-    if not hasattr(current, 'pop'):
-        return default
-    return current.pop(nested[-1], default)
+    pass
 
 
 def strip_output(nb):

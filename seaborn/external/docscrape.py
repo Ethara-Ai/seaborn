@@ -39,11 +39,7 @@ import sys
 
 def strip_blank_lines(l):
     "Remove leading and trailing blank lines from a list of lines"
-    while l and not l[0].strip():
-        del l[0]
-    while l and not l[-1].strip():
-        del l[-1]
-    return l
+    pass
 
 
 class Reader:
@@ -69,57 +65,31 @@ class Reader:
         return self._str[n]
 
     def reset(self):
-        self._l = 0  # current line nr
+        pass
 
     def read(self):
-        if not self.eof():
-            out = self[self._l]
-            self._l += 1
-            return out
-        else:
-            return ''
+        pass
 
     def seek_next_non_empty_line(self):
-        for l in self[self._l:]:
-            if l.strip():
-                break
-            else:
-                self._l += 1
+        pass
 
     def eof(self):
-        return self._l >= len(self._str)
+        pass
 
     def read_to_condition(self, condition_func):
-        start = self._l
-        for line in self[start:]:
-            if condition_func(line):
-                return self[start:self._l]
-            self._l += 1
-            if self.eof():
-                return self[start:self._l+1]
-        return []
+        pass
 
     def read_to_next_empty_line(self):
-        self.seek_next_non_empty_line()
-
-        def is_empty(line):
-            return not line.strip()
-
-        return self.read_to_condition(is_empty)
+        pass
 
     def read_to_next_unindented_line(self):
-        def is_unindented(line):
-            return (line.strip() and (len(line.lstrip()) == len(line)))
-        return self.read_to_condition(is_unindented)
+        pass
 
     def peek(self, n=0):
-        if self._l + n < len(self._str):
-            return self[self._l + n]
-        else:
-            return ''
+        pass
 
     def is_empty(self):
-        return not ''.join(self._str).strip()
+        pass
 
 
 class ParseError(Exception):
@@ -190,75 +160,19 @@ class NumpyDocString(Mapping):
         return len(self._parsed_data)
 
     def _is_at_section(self):
-        self._doc.seek_next_non_empty_line()
-
-        if self._doc.eof():
-            return False
-
-        l1 = self._doc.peek().strip()  # e.g. Parameters
-
-        if l1.startswith('.. index::'):
-            return True
-
-        l2 = self._doc.peek(1).strip()  # ---------- or ==========
-        return l2.startswith('-'*len(l1)) or l2.startswith('='*len(l1))
+        pass
 
     def _strip(self, doc):
-        i = 0
-        j = 0
-        for i, line in enumerate(doc):
-            if line.strip():
-                break
-
-        for j, line in enumerate(doc[::-1]):
-            if line.strip():
-                break
-
-        return doc[i:len(doc)-j]
+        pass
 
     def _read_to_next_section(self):
-        section = self._doc.read_to_next_empty_line()
-
-        while not self._is_at_section() and not self._doc.eof():
-            if not self._doc.peek(-1).strip():  # previous line was empty
-                section += ['']
-
-            section += self._doc.read_to_next_empty_line()
-
-        return section
+        pass
 
     def _read_sections(self):
-        while not self._doc.eof():
-            data = self._read_to_next_section()
-            name = data[0].strip()
-
-            if name.startswith('..'):  # index section
-                yield name, data[1:]
-            elif len(data) < 2:
-                yield StopIteration
-            else:
-                yield name, self._strip(data[2:])
+        pass
 
     def _parse_param_list(self, content, single_element_is_type=False):
-        r = Reader(content)
-        params = []
-        while not r.eof():
-            header = r.read().strip()
-            if ' : ' in header:
-                arg_name, arg_type = header.split(' : ')[:2]
-            else:
-                if single_element_is_type:
-                    arg_name, arg_type = '', header
-                else:
-                    arg_name, arg_type = header, ''
-
-            desc = r.read_to_next_unindented_line()
-            desc = dedent_lines(desc)
-            desc = strip_blank_lines(desc)
-
-            params.append(Parameter(arg_name, arg_type, desc))
-
-        return params
+        pass
 
     # See also supports the following formats.
     #
@@ -304,50 +218,7 @@ class NumpyDocString(Mapping):
         func_name1, func_name2, :meth:`func_name`, func_name3
 
         """
-
-        items = []
-
-        def parse_item_name(text):
-            """Match ':role:`name`' or 'name'."""
-            m = self._func_rgx.match(text)
-            if not m:
-                raise ParseError(f"{text} is not a item name")
-            role = m.group('role')
-            name = m.group('name') if role else m.group('name2')
-            return name, role, m.end()
-
-        rest = []
-        for line in content:
-            if not line.strip():
-                continue
-
-            line_match = self._line_rgx.match(line)
-            description = None
-            if line_match:
-                description = line_match.group('desc')
-                if line_match.group('trailing') and description:
-                    self._error_location(
-                        'Unexpected comma or period after function list at index %d of '
-                        'line "%s"' % (line_match.end('trailing'), line),
-                        error=False)
-            if not description and line.startswith(' '):
-                rest.append(line.strip())
-            elif line_match:
-                funcs = []
-                text = line_match.group('allfuncs')
-                while True:
-                    if not text.strip():
-                        break
-                    name, role, match_end = parse_item_name(text)
-                    funcs.append((name, role))
-                    text = text[match_end:].strip()
-                    if text and text[0] == ',':
-                        text = text[1:].strip()
-                rest = list(filter(None, [description]))
-                items.append((funcs, rest))
-            else:
-                raise ParseError(f"{line} is not a item name")
-        return items
+        pass
 
     def _parse_index(self, section, content):
         """
@@ -355,193 +226,46 @@ class NumpyDocString(Mapping):
            :refguide: something, else, and more
 
         """
-        def strip_each_in(lst):
-            return [s.strip() for s in lst]
-
-        out = {}
-        section = section.split('::')
-        if len(section) > 1:
-            out['default'] = strip_each_in(section[1].split(','))[0]
-        for line in content:
-            line = line.split(':')
-            if len(line) > 2:
-                out[line[1]] = strip_each_in(line[2].split(','))
-        return out
+        pass
 
     def _parse_summary(self):
         """Grab signature (if given) and summary"""
-        if self._is_at_section():
-            return
-
-        # If several signatures present, take the last one
-        while True:
-            summary = self._doc.read_to_next_empty_line()
-            summary_str = " ".join([s.strip() for s in summary]).strip()
-            compiled = re.compile(r'^([\w., ]+=)?\s*[\w\.]+\(.*\)$')
-            if compiled.match(summary_str):
-                self['Signature'] = summary_str
-                if not self._is_at_section():
-                    continue
-            break
-
-        if summary is not None:
-            self['Summary'] = summary
-
-        if not self._is_at_section():
-            self['Extended Summary'] = self._read_to_next_section()
+        pass
 
     def _parse(self):
-        self._doc.reset()
-        self._parse_summary()
-
-        sections = list(self._read_sections())
-        section_names = {section for section, content in sections}
-
-        has_returns = 'Returns' in section_names
-        has_yields = 'Yields' in section_names
-        # We could do more tests, but we are not. Arbitrarily.
-        if has_returns and has_yields:
-            msg = 'Docstring contains both a Returns and Yields section.'
-            raise ValueError(msg)
-        if not has_yields and 'Receives' in section_names:
-            msg = 'Docstring contains a Receives section but not Yields.'
-            raise ValueError(msg)
-
-        for (section, content) in sections:
-            if not section.startswith('..'):
-                section = (s.capitalize() for s in section.split(' '))
-                section = ' '.join(section)
-                if self.get(section):
-                    self._error_location(f"The section {section} appears twice")
-
-            if section in ('Parameters', 'Other Parameters', 'Attributes',
-                           'Methods'):
-                self[section] = self._parse_param_list(content)
-            elif section in ('Returns', 'Yields', 'Raises', 'Warns', 'Receives'):
-                self[section] = self._parse_param_list(
-                    content, single_element_is_type=True)
-            elif section.startswith('.. index::'):
-                self['index'] = self._parse_index(section, content)
-            elif section == 'See Also':
-                self['See Also'] = self._parse_see_also(content)
-            else:
-                self[section] = content
+        pass
 
     def _error_location(self, msg, error=True):
-        if hasattr(self, '_obj'):
-            # we know where the docs came from:
-            try:
-                filename = inspect.getsourcefile(self._obj)
-            except TypeError:
-                filename = None
-            msg = msg + f" in the docstring of {self._obj} in {filename}."
-        if error:
-            raise ValueError(msg)
-        else:
-            warn(msg)
+        pass
 
     # string conversion routines
 
     def _str_header(self, name, symbol='-'):
-        return [name, len(name)*symbol]
+        pass
 
     def _str_indent(self, doc, indent=4):
-        out = []
-        for line in doc:
-            out += [' '*indent + line]
-        return out
+        pass
 
     def _str_signature(self):
-        if self['Signature']:
-            return [self['Signature'].replace('*', r'\*')] + ['']
-        else:
-            return ['']
+        pass
 
     def _str_summary(self):
-        if self['Summary']:
-            return self['Summary'] + ['']
-        else:
-            return []
+        pass
 
     def _str_extended_summary(self):
-        if self['Extended Summary']:
-            return self['Extended Summary'] + ['']
-        else:
-            return []
+        pass
 
     def _str_param_list(self, name):
-        out = []
-        if self[name]:
-            out += self._str_header(name)
-            for param in self[name]:
-                parts = []
-                if param.name:
-                    parts.append(param.name)
-                if param.type:
-                    parts.append(param.type)
-                out += [' : '.join(parts)]
-                if param.desc and ''.join(param.desc).strip():
-                    out += self._str_indent(param.desc)
-            out += ['']
-        return out
+        pass
 
     def _str_section(self, name):
-        out = []
-        if self[name]:
-            out += self._str_header(name)
-            out += self[name]
-            out += ['']
-        return out
+        pass
 
     def _str_see_also(self, func_role):
-        if not self['See Also']:
-            return []
-        out = []
-        out += self._str_header("See Also")
-        out += ['']
-        last_had_desc = True
-        for funcs, desc in self['See Also']:
-            assert isinstance(funcs, list)
-            links = []
-            for func, role in funcs:
-                if role:
-                    link = f':{role}:`{func}`'
-                elif func_role:
-                    link = f':{func_role}:`{func}`'
-                else:
-                    link = f"`{func}`_"
-                links.append(link)
-            link = ', '.join(links)
-            out += [link]
-            if desc:
-                out += self._str_indent([' '.join(desc)])
-                last_had_desc = True
-            else:
-                last_had_desc = False
-                out += self._str_indent([self.empty_description])
-
-        if last_had_desc:
-            out += ['']
-        out += ['']
-        return out
+        pass
 
     def _str_index(self):
-        idx = self['index']
-        out = []
-        output_index = False
-        default_index = idx.get('default', '')
-        if default_index:
-            output_index = True
-        out += [f'.. index:: {default_index}']
-        for section, references in idx.items():
-            if section == 'default':
-                continue
-            output_index = True
-            out += [f"   :{section}: {', '.join(references)}"]
-        if output_index:
-            return out
-        else:
-            return ''
+        pass
 
     def __str__(self, func_role=''):
         out = []
@@ -562,20 +286,16 @@ class NumpyDocString(Mapping):
 
 
 def indent(str, indent=4):
-    indent_str = ' '*indent
-    if str is None:
-        return indent_str
-    lines = str.split('\n')
-    return '\n'.join(indent_str + l for l in lines)
+    pass
 
 
 def dedent_lines(lines):
     """Deindent a list of lines maximally"""
-    return textwrap.dedent("\n".join(lines)).split("\n")
+    pass
 
 
 def header(text, style='-'):
-    return text + '\n' + style*len(text) + '\n'
+    pass
 
 
 class FunctionDoc(NumpyDocString):
@@ -607,12 +327,7 @@ class FunctionDoc(NumpyDocString):
             self['Signature'] = signature
 
     def get_func(self):
-        func_name = getattr(self._f, '__name__', self.__class__.__name__)
-        if inspect.isclass(self._f):
-            func = getattr(self._f, '__call__', self._f.__init__)
-        else:
-            func = self._f
-        return func, func_name
+        pass
 
     def __str__(self):
         out = ''
@@ -667,10 +382,7 @@ class ClassDoc(NumpyDocString):
 
         if config.get('show_class_members', True) and _exclude is not ALL:
             def splitlines_x(s):
-                if not s:
-                    return []
-                else:
-                    return s.splitlines()
+                pass
             for field, items in [('Methods', self.methods),
                                  ('Attributes', self.properties)]:
                 if not self[field]:
@@ -689,27 +401,11 @@ class ClassDoc(NumpyDocString):
 
     @property
     def methods(self):
-        if self._cls is None:
-            return []
-        return [name for name, func in inspect.getmembers(self._cls)
-                if ((not name.startswith('_')
-                     or name in self.extra_public_methods)
-                    and isinstance(func, Callable)
-                    and self._is_show_member(name))]
+        pass
 
     @property
     def properties(self):
-        if self._cls is None:
-            return []
-        return [name for name, func in inspect.getmembers(self._cls)
-                if (not name.startswith('_') and
-                    (func is None or isinstance(func, property) or
-                     inspect.isdatadescriptor(func))
-                    and self._is_show_member(name))]
+        pass
 
     def _is_show_member(self, name):
-        if self.show_inherited_members:
-            return True  # show all class members
-        if name not in self._cls.__dict__:
-            return False  # class member is inherited, we do not show it
-        return True
+        pass

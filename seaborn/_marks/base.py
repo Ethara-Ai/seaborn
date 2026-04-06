@@ -77,19 +77,16 @@ class Mappable:
     @property
     def depend(self) -> Any:
         """Return the name of the feature to source a default value from."""
-        return self._depend
+        pass
 
     @property
     def grouping(self) -> bool:
-        return self._grouping
+        pass
 
     @property
     def default(self) -> Any:
         """Get the default value for this feature, or access the relevant rcParam."""
-        if self._val is not None:
-            return self._val
-        elif self._rc is not None:
-            return mpl.rcParams.get(self._rc)
+        pass
 
 
 # TODO where is the right place to put this kind of type aliasing?
@@ -109,19 +106,13 @@ class Mark:
 
     @property
     def _mappable_props(self):
-        return {
-            f.name: getattr(self, f.name) for f in fields(self)
-            if isinstance(f.default, Mappable)
-        }
+        pass
 
     @property
     def _grouping_props(self):
         # TODO does it make sense to have variation within a Mark's
         # properties about whether they are grouping?
-        return [
-            f.name for f in fields(self)
-            if isinstance(f.default, Mappable) and f.default.grouping
-        ]
+        pass
 
     # TODO make this method private? Would extender every need to call directly?
     def _resolve(
@@ -149,53 +140,7 @@ class Mark:
             of values with matching length).
 
         """
-        feature = self._mappable_props[name]
-        prop = PROPERTIES.get(name, Property(name))
-        directly_specified = not isinstance(feature, Mappable)
-        return_multiple = isinstance(data, pd.DataFrame)
-        return_array = return_multiple and not name.endswith("style")
-
-        # Special case width because it needs to be resolved and added to the dataframe
-        # during layer prep (so the Move operations use it properly).
-        # TODO how does width *scaling* work, e.g. for violin width by count?
-        if name == "width":
-            directly_specified = directly_specified and name not in data
-
-        if directly_specified:
-            feature = prop.standardize(feature)
-            if return_multiple:
-                feature = [feature] * len(data)
-            if return_array:
-                feature = np.array(feature)
-            return feature
-
-        if name in data:
-            if scales is None or name not in scales:
-                # TODO Might this obviate the identity scale? Just don't add a scale?
-                feature = data[name]
-            else:
-                scale = scales[name]
-                value = data[name]
-                try:
-                    feature = scale(value)
-                except Exception as err:
-                    raise PlotSpecError._during("Scaling operation", name) from err
-
-            if return_array:
-                feature = np.asarray(feature)
-            return feature
-
-        if feature.depend is not None:
-            # TODO add source_func or similar to transform the source value?
-            # e.g. set linewidth as a proportion of pointsize?
-            return self._resolve(data, feature.depend, scales)
-
-        default = prop.standardize(feature.default)
-        if return_multiple:
-            default = [default] * len(data)
-        if return_array:
-            default = np.array(default)
-        return default
+        pass
 
     def _infer_orient(self, scales: dict) -> str:  # TODO type scales
 
@@ -205,13 +150,7 @@ class Mark:
         # TODO rethink this to map from scale type to "DV priority" and use that?
         # e.g. Nominal > Discrete > Continuous
 
-        x = 0 if "x" not in scales else scales["x"]._priority
-        y = 0 if "y" not in scales else scales["y"]._priority
-
-        if y > x:
-            return "y"
-        else:
-            return "x"
+        pass
 
     def _plot(
         self,
@@ -226,17 +165,14 @@ class Mark:
         self, variables: list[str], value: Any, scales: dict[str, Scale],
     ) -> Artist | None:
 
-        return None
+        pass
 
 
 def resolve_properties(
     mark: Mark, data: DataFrame, scales: dict[str, Scale]
 ) -> dict[str, Any]:
 
-    props = {
-        name: mark._resolve(data, name, scales) for name in mark._mappable_props
-    }
-    return props
+    pass
 
 
 def resolve_color(
@@ -265,31 +201,7 @@ def resolve_color(
         Support "color", "fillcolor", etc.
 
     """
-    color = mark._resolve(data, f"{prefix}color", scales)
-
-    if f"{prefix}alpha" in mark._mappable_props:
-        alpha = mark._resolve(data, f"{prefix}alpha", scales)
-    else:
-        alpha = mark._resolve(data, "alpha", scales)
-
-    def visible(x, axis=None):
-        """Detect "invisible" colors to set alpha appropriately."""
-        # TODO First clause only needed to handle non-rgba arrays,
-        # which we are trying to handle upstream
-        return np.array(x).dtype.kind != "f" or np.isfinite(x).all(axis)
-
-    # Second check here catches vectors of strings with identity scale
-    # It could probably be handled better upstream. This is a tricky problem
-    if np.ndim(color) < 2 and all(isinstance(x, float) for x in color):
-        if len(color) == 4:
-            return mpl.colors.to_rgba(color)
-        alpha = alpha if visible(color) else np.nan
-        return mpl.colors.to_rgba(color, alpha)
-    else:
-        if np.ndim(color) == 2 and color.shape[1] == 4:
-            return mpl.colors.to_rgba_array(color)
-        alpha = np.where(visible(color, axis=1), alpha, np.nan)
-        return mpl.colors.to_rgba_array(color, alpha)
+    pass
 
     # TODO should we be implementing fill here too?
     # (i.e. set fillalpha to 0 when fill=False)
@@ -297,21 +209,4 @@ def resolve_color(
 
 def document_properties(mark):
 
-    properties = [f.name for f in fields(mark) if isinstance(f.default, Mappable)]
-    text = [
-        "",
-        "    This mark defines the following properties:",
-        textwrap.fill(
-            ", ".join([f"|{p}|" for p in properties]),
-            width=78, initial_indent=" " * 8, subsequent_indent=" " * 8,
-        ),
-    ]
-
-    docstring_lines = mark.__doc__.split("\n")
-    new_docstring = "\n".join([
-        *docstring_lines[:2],
-        *text,
-        *docstring_lines[2:],
-    ])
-    mark.__doc__ = new_docstring
-    return mark
+    pass

@@ -39,24 +39,17 @@ class _BaseGrid:
 
     def set(self, **kwargs):
         """Set attributes on each subplot Axes."""
-        for ax in self.axes.flat:
-            if ax is not None:  # Handle removed axes
-                ax.set(**kwargs)
-        return self
+        pass
 
     @property
     def fig(self):
         """DEPRECATED: prefer the `figure` property."""
-        # Grid.figure is preferred because it matches the Axes attribute name.
-        # But as the maintanace burden on having this property is minimal,
-        # let's be slow about formally deprecating it. For now just note its deprecation
-        # in the docstring; add a warning in version 0.13, and eventually remove it.
-        return self._figure
+        pass
 
     @property
     def figure(self):
         """Access the :class:`matplotlib.figure.Figure` object underlying the grid."""
-        return self._figure
+        pass
 
     def apply(self, func, *args, **kwargs):
         """
@@ -70,8 +63,7 @@ class _BaseGrid:
         Added in v0.12.0.
 
         """
-        func(self, *args, **kwargs)
-        return self
+        pass
 
     def pipe(self, func, *args, **kwargs):
         """
@@ -85,7 +77,7 @@ class _BaseGrid:
         Added in v0.12.0.
 
         """
-        return func(self, *args, **kwargs)
+        pass
 
     def savefig(self, *args, **kwargs):
         """
@@ -95,9 +87,7 @@ class _BaseGrid:
         by default. Parameters are passed through to the matplotlib function.
 
         """
-        kwargs = kwargs.copy()
-        kwargs.setdefault("bbox_inches", "tight")
-        self.figure.savefig(*args, **kwargs)
+        pass
 
 
 class Grid(_BaseGrid):
@@ -151,130 +141,15 @@ class Grid(_BaseGrid):
             Returns self for easy chaining.
 
         """
-        # Find the data for the legend
-        if legend_data is None:
-            legend_data = self._legend_data
-        if label_order is None:
-            if self.hue_names is None:
-                label_order = list(legend_data.keys())
-            else:
-                label_order = list(map(utils.to_utf8, self.hue_names))
-
-        blank_handle = mpl.patches.Patch(alpha=0, linewidth=0)
-        handles = [legend_data.get(lab, blank_handle) for lab in label_order]
-        title = self._hue_var if title is None else title
-        title_size = mpl.rcParams["legend.title_fontsize"]
-
-        # Unpack nested labels from a hierarchical legend
-        labels = []
-        for entry in label_order:
-            if isinstance(entry, tuple):
-                _, label = entry
-            else:
-                label = entry
-            labels.append(label)
-
-        # Set default legend kwargs
-        kwargs.setdefault("scatterpoints", 1)
-
-        if self._legend_out:
-
-            kwargs.setdefault("frameon", False)
-            kwargs.setdefault("loc", "center right")
-
-            # Draw a full-figure legend outside the grid
-            figlegend = self._figure.legend(handles, labels, **kwargs)
-
-            self._legend = figlegend
-            figlegend.set_title(title, prop={"size": title_size})
-
-            if adjust_subtitles:
-                adjust_legend_subtitles(figlegend)
-
-            # Draw the plot to set the bounding boxes correctly
-            _draw_figure(self._figure)
-
-            # Calculate and set the new width of the figure so the legend fits
-            legend_width = figlegend.get_window_extent().width / self._figure.dpi
-            fig_width, fig_height = self._figure.get_size_inches()
-            self._figure.set_size_inches(fig_width + legend_width, fig_height)
-
-            # Draw the plot again to get the new transformations
-            _draw_figure(self._figure)
-
-            # Now calculate how much space we need on the right side
-            legend_width = figlegend.get_window_extent().width / self._figure.dpi
-            space_needed = legend_width / (fig_width + legend_width)
-            margin = .04 if self._margin_titles else .01
-            self._space_needed = margin + space_needed
-            right = 1 - self._space_needed
-
-            # Place the subplot axes to give space for the legend
-            self._figure.subplots_adjust(right=right)
-            self._tight_layout_rect[2] = right
-
-        else:
-            # Draw a legend in the first axis
-            ax = self.axes.flat[0]
-            kwargs.setdefault("loc", "best")
-
-            leg = ax.legend(handles, labels, **kwargs)
-            leg.set_title(title, prop={"size": title_size})
-            self._legend = leg
-
-            if adjust_subtitles:
-                adjust_legend_subtitles(leg)
-
-        return self
+        pass
 
     def _update_legend_data(self, ax):
         """Extract the legend data from an axes object and save it."""
-        data = {}
-
-        # Get data directly from the legend, which is necessary
-        # for newer functions that don't add labeled proxy artists
-        if ax.legend_ is not None and self._extract_legend_handles:
-            handles = get_legend_handles(ax.legend_)
-            labels = [t.get_text() for t in ax.legend_.texts]
-            data.update({label: handle for handle, label in zip(handles, labels)})
-
-        handles, labels = ax.get_legend_handles_labels()
-        data.update({label: handle for handle, label in zip(handles, labels)})
-
-        self._legend_data.update(data)
-
-        # Now clear the legend
-        ax.legend_ = None
+        pass
 
     def _get_palette(self, data, hue, hue_order, palette):
         """Get a list of colors for the hue variable."""
-        if hue is None:
-            palette = color_palette(n_colors=1)
-
-        else:
-            hue_names = categorical_order(data[hue], hue_order)
-            n_colors = len(hue_names)
-
-            # By default use either the current color palette or HUSL
-            if palette is None:
-                current_palette = utils.get_color_cycle()
-                if n_colors > len(current_palette):
-                    colors = color_palette("husl", n_colors)
-                else:
-                    colors = color_palette(n_colors=n_colors)
-
-            # Allow for palette to map from hue variable names
-            elif isinstance(palette, dict):
-                color_names = [palette[h] for h in hue_names]
-                colors = color_palette(color_names, n_colors)
-
-            # Otherwise act as if we just got a list of colors
-            else:
-                colors = color_palette(palette, n_colors)
-
-            palette = color_palette(colors, n_colors)
-
-        return palette
+        pass
 
     @property
     def legend(self):
@@ -301,9 +176,7 @@ class Grid(_BaseGrid):
             Returns self for easy chaining.
 
         """
-        for ax in self.figure.axes:
-            ax.tick_params(axis=axis, **kwargs)
-        return self
+        pass
 
 
 _facet_docs = dict(
@@ -653,32 +526,7 @@ class FacetGrid(Grid):
             is None.
 
         """
-        data = self.data
-
-        # Construct masks for the row variable
-        if self.row_names:
-            row_masks = [data[self._row_var] == n for n in self.row_names]
-        else:
-            row_masks = [np.repeat(True, len(self.data))]
-
-        # Construct masks for the column variable
-        if self.col_names:
-            col_masks = [data[self._col_var] == n for n in self.col_names]
-        else:
-            col_masks = [np.repeat(True, len(self.data))]
-
-        # Construct masks for the hue variable
-        if self.hue_names:
-            hue_masks = [data[self._hue_var] == n for n in self.hue_names]
-        else:
-            hue_masks = [np.repeat(True, len(self.data))]
-
-        # Here is the main generator loop
-        for (i, row), (j, col), (k, hue) in product(enumerate(row_masks),
-                                                    enumerate(col_masks),
-                                                    enumerate(hue_masks)):
-            data_ijk = data[row & col & hue & self._not_na]
-            yield (i, j, k), data_ijk
+        pass
 
     def map(self, func, *args, **kwargs):
         """Apply a plotting function to each facet's subset of the data.
@@ -703,64 +551,7 @@ class FacetGrid(Grid):
             Returns self.
 
         """
-        # If color was a keyword argument, grab it here
-        kw_color = kwargs.pop("color", None)
-
-        # How we use the function depends on where it comes from
-        func_module = str(getattr(func, "__module__", ""))
-
-        # Check for categorical plots without order information
-        if func_module == "seaborn.categorical":
-            if "order" not in kwargs:
-                warning = ("Using the {} function without specifying "
-                           "`order` is likely to produce an incorrect "
-                           "plot.".format(func.__name__))
-                warnings.warn(warning)
-            if len(args) == 3 and "hue_order" not in kwargs:
-                warning = ("Using the {} function without specifying "
-                           "`hue_order` is likely to produce an incorrect "
-                           "plot.".format(func.__name__))
-                warnings.warn(warning)
-
-        # Iterate over the data subsets
-        for (row_i, col_j, hue_k), data_ijk in self.facet_data():
-
-            # If this subset is null, move on
-            if not data_ijk.values.size:
-                continue
-
-            # Get the current axis
-            modify_state = not func_module.startswith("seaborn")
-            ax = self.facet_axis(row_i, col_j, modify_state)
-
-            # Decide what color to plot with
-            kwargs["color"] = self._facet_color(hue_k, kw_color)
-
-            # Insert the other hue aesthetics if appropriate
-            for kw, val_list in self.hue_kws.items():
-                kwargs[kw] = val_list[hue_k]
-
-            # Insert a label in the keyword arguments for the legend
-            if self._hue_var is not None:
-                kwargs["label"] = utils.to_utf8(self.hue_names[hue_k])
-
-            # Get the actual data we are going to plot with
-            plot_data = data_ijk[list(args)]
-            if self._dropna:
-                plot_data = plot_data.dropna()
-            plot_args = [v for k, v in plot_data.items()]
-
-            # Some matplotlib functions don't handle pandas objects correctly
-            if func_module.startswith("matplotlib"):
-                plot_args = [v.values for v in plot_args]
-
-            # Draw the plot
-            self._facet_plot(func, ax, plot_args, kwargs)
-
-        # Finalize the annotations and layout
-        self._finalize_grid(args[:2])
-
-        return self
+        pass
 
     def map_dataframe(self, func, *args, **kwargs):
         """Like ``.map`` but passes args as strings and inserts data in kwargs.
@@ -790,90 +581,24 @@ class FacetGrid(Grid):
             Returns self.
 
         """
-
-        # If color was a keyword argument, grab it here
-        kw_color = kwargs.pop("color", None)
-
-        # Iterate over the data subsets
-        for (row_i, col_j, hue_k), data_ijk in self.facet_data():
-
-            # If this subset is null, move on
-            if not data_ijk.values.size:
-                continue
-
-            # Get the current axis
-            modify_state = not str(func.__module__).startswith("seaborn")
-            ax = self.facet_axis(row_i, col_j, modify_state)
-
-            # Decide what color to plot with
-            kwargs["color"] = self._facet_color(hue_k, kw_color)
-
-            # Insert the other hue aesthetics if appropriate
-            for kw, val_list in self.hue_kws.items():
-                kwargs[kw] = val_list[hue_k]
-
-            # Insert a label in the keyword arguments for the legend
-            if self._hue_var is not None:
-                kwargs["label"] = self.hue_names[hue_k]
-
-            # Stick the facet dataframe into the kwargs
-            if self._dropna:
-                data_ijk = data_ijk.dropna()
-            kwargs["data"] = data_ijk
-
-            # Draw the plot
-            self._facet_plot(func, ax, args, kwargs)
-
-        # For axis labels, prefer to use positional args for backcompat
-        # but also extract the x/y kwargs and use if no corresponding arg
-        axis_labels = [kwargs.get("x", None), kwargs.get("y", None)]
-        for i, val in enumerate(args[:2]):
-            axis_labels[i] = val
-        self._finalize_grid(axis_labels)
-
-        return self
+        pass
 
     def _facet_color(self, hue_index, kw_color):
 
-        color = self._colors[hue_index]
-        if kw_color is not None:
-            return kw_color
-        elif color is not None:
-            return color
+        pass
 
     def _facet_plot(self, func, ax, plot_args, plot_kwargs):
 
         # Draw the plot
-        if str(func.__module__).startswith("seaborn"):
-            plot_kwargs = plot_kwargs.copy()
-            semantics = ["x", "y", "hue", "size", "style"]
-            for key, val in zip(semantics, plot_args):
-                plot_kwargs[key] = val
-            plot_args = []
-            plot_kwargs["ax"] = ax
-        func(*plot_args, **plot_kwargs)
-
-        # Sort out the supporting information
-        self._update_legend_data(ax)
+        pass
 
     def _finalize_grid(self, axlabels):
         """Finalize the annotations and layout."""
-        self.set_axis_labels(*axlabels)
-        self.tight_layout()
+        pass
 
     def facet_axis(self, row_i, col_j, modify_state=True):
         """Make the axis identified by these indices active and return it."""
-
-        # Calculate the actual indices of the axes to plot on
-        if self._col_wrap is not None:
-            ax = self.axes.flat[col_j]
-        else:
-            ax = self.axes[row_i, col_j]
-
-        # Get a reference to the axes object we want, and make it active
-        if modify_state:
-            plt.sca(ax)
-        return ax
+        pass
 
     def despine(self, **kwargs):
         """Remove axis spines from the facets."""
@@ -893,53 +618,19 @@ class FacetGrid(Grid):
 
     def set_xlabels(self, label=None, clear_inner=True, **kwargs):
         """Label the x axis on the bottom row of the grid."""
-        if label is None:
-            label = self._x_var
-        for ax in self._bottom_axes:
-            ax.set_xlabel(label, **kwargs)
-        if clear_inner:
-            for ax in self._not_bottom_axes:
-                ax.set_xlabel("")
-        return self
+        pass
 
     def set_ylabels(self, label=None, clear_inner=True, **kwargs):
         """Label the y axis on the left column of the grid."""
-        if label is None:
-            label = self._y_var
-        for ax in self._left_axes:
-            ax.set_ylabel(label, **kwargs)
-        if clear_inner:
-            for ax in self._not_left_axes:
-                ax.set_ylabel("")
-        return self
+        pass
 
     def set_xticklabels(self, labels=None, step=None, **kwargs):
         """Set x axis tick labels of the grid."""
-        for ax in self.axes.flat:
-            curr_ticks = ax.get_xticks()
-            ax.set_xticks(curr_ticks)
-            if labels is None:
-                curr_labels = [label.get_text() for label in ax.get_xticklabels()]
-                if step is not None:
-                    xticks = ax.get_xticks()[::step]
-                    curr_labels = curr_labels[::step]
-                    ax.set_xticks(xticks)
-                ax.set_xticklabels(curr_labels, **kwargs)
-            else:
-                ax.set_xticklabels(labels, **kwargs)
-        return self
+        pass
 
     def set_yticklabels(self, labels=None, **kwargs):
         """Set y axis tick labels on the left column of the grid."""
-        for ax in self.axes.flat:
-            curr_ticks = ax.get_yticks()
-            ax.set_yticks(curr_ticks)
-            if labels is None:
-                curr_labels = [label.get_text() for label in ax.get_yticklabels()]
-                ax.set_yticklabels(curr_labels, **kwargs)
-            else:
-                ax.set_yticklabels(labels, **kwargs)
-        return self
+        pass
 
     def set_titles(self, template=None, row_template=None, col_template=None, **kwargs):
         """Draw titles either above each facet or on the grid margins.
@@ -1071,18 +762,12 @@ class FacetGrid(Grid):
     @property
     def axes(self):
         """An array of the :class:`matplotlib.axes.Axes` objects in the grid."""
-        return self._axes
+        pass
 
     @property
     def ax(self):
         """The :class:`matplotlib.axes.Axes` when no faceting variables are assigned."""
-        if self.axes.shape == (1, 1):
-            return self.axes[0, 0]
-        else:
-            err = (
-                "Use the `.axes` attribute when facet variables are assigned."
-            )
-            raise AttributeError(err)
+        pass
 
     @property
     def axes_dict(self):
@@ -1093,85 +778,34 @@ class FacetGrid(Grid):
         assigned, each key is a ``({row_level}, {col_level})`` tuple.
 
         """
-        return self._axes_dict
+        pass
 
     # ------ Private properties, that require some computation to get
 
     @property
     def _inner_axes(self):
         """Return a flat array of the inner axes."""
-        if self._col_wrap is None:
-            return self.axes[:-1, 1:].flat
-        else:
-            axes = []
-            n_empty = self._nrow * self._ncol - self._n_facets
-            for i, ax in enumerate(self.axes):
-                append = (
-                    i % self._ncol
-                    and i < (self._ncol * (self._nrow - 1))
-                    and i < (self._ncol * (self._nrow - 1) - n_empty)
-                )
-                if append:
-                    axes.append(ax)
-            return np.array(axes, object).flat
+        pass
 
     @property
     def _left_axes(self):
         """Return a flat array of the left column of axes."""
-        if self._col_wrap is None:
-            return self.axes[:, 0].flat
-        else:
-            axes = []
-            for i, ax in enumerate(self.axes):
-                if not i % self._ncol:
-                    axes.append(ax)
-            return np.array(axes, object).flat
+        pass
 
     @property
     def _not_left_axes(self):
         """Return a flat array of axes that aren't on the left column."""
-        if self._col_wrap is None:
-            return self.axes[:, 1:].flat
-        else:
-            axes = []
-            for i, ax in enumerate(self.axes):
-                if i % self._ncol:
-                    axes.append(ax)
-            return np.array(axes, object).flat
+        pass
 
     @property
     def _bottom_axes(self):
         """Return a flat array of the bottom row of axes."""
-        if self._col_wrap is None:
-            return self.axes[-1, :].flat
-        else:
-            axes = []
-            n_empty = self._nrow * self._ncol - self._n_facets
-            for i, ax in enumerate(self.axes):
-                append = (
-                    i >= (self._ncol * (self._nrow - 1))
-                    or i >= (self._ncol * (self._nrow - 1) - n_empty)
-                )
-                if append:
-                    axes.append(ax)
-            return np.array(axes, object).flat
+        pass
 
     @property
     def _not_bottom_axes(self):
         """Return a flat array of axes that aren't on the bottom row."""
-        if self._col_wrap is None:
-            return self.axes[:-1, :].flat
-        else:
-            axes = []
-            n_empty = self._nrow * self._ncol - self._n_facets
-            for i, ax in enumerate(self.axes):
-                append = (
-                    i < (self._ncol * (self._nrow - 1))
-                    and i < (self._ncol * (self._nrow - 1) - n_empty)
-                )
-                if append:
-                    axes.append(ax)
-            return np.array(axes, object).flat
+        pass
 
 
 class PairGrid(Grid):
@@ -1374,11 +1008,7 @@ class PairGrid(Grid):
             called ``color`` and  ``label``.
 
         """
-        row_indices, col_indices = np.indices(self.axes.shape)
-        indices = zip(row_indices.flat, col_indices.flat)
-        self._map_bivariate(func, indices, **kwargs)
-
-        return self
+        pass
 
     def map_lower(self, func, **kwargs):
         """Plot with a bivariate function on the lower diagonal subplots.
@@ -1421,18 +1051,7 @@ class PairGrid(Grid):
             called ``color`` and  ``label``.
 
         """
-        if self.square_grid:
-            self.map_lower(func, **kwargs)
-            if not self._corner:
-                self.map_upper(func, **kwargs)
-        else:
-            indices = []
-            for i, (y_var) in enumerate(self.y_vars):
-                for j, (x_var) in enumerate(self.x_vars):
-                    if x_var != y_var:
-                        indices.append((i, j))
-            self._map_bivariate(func, indices, **kwargs)
-        return self
+        pass
 
     def map_diag(self, func, **kwargs):
         """Plot with a univariate function on each diagonal subplot.
@@ -1518,162 +1137,27 @@ class PairGrid(Grid):
 
     def _map_diag_iter_hue(self, func, **kwargs):
         """Put marginal plot on each diagonal axes, iterating over hue."""
-        # Plot on each of the diagonal axes
-        fixed_color = kwargs.pop("color", None)
-
-        for var, ax in zip(self.diag_vars, self.diag_axes):
-            hue_grouped = self.data[var].groupby(self.hue_vals, observed=True)
-
-            plot_kwargs = kwargs.copy()
-            if str(func.__module__).startswith("seaborn"):
-                plot_kwargs["ax"] = ax
-            else:
-                plt.sca(ax)
-
-            for k, label_k in enumerate(self._hue_order):
-
-                # Attempt to get data for this level, allowing for empty
-                try:
-                    data_k = hue_grouped.get_group(label_k)
-                except KeyError:
-                    data_k = pd.Series([], dtype=float)
-
-                if fixed_color is None:
-                    color = self.palette[k]
-                else:
-                    color = fixed_color
-
-                if self._dropna:
-                    data_k = utils.remove_na(data_k)
-
-                if str(func.__module__).startswith("seaborn"):
-                    func(x=data_k, label=label_k, color=color, **plot_kwargs)
-                else:
-                    func(data_k, label=label_k, color=color, **plot_kwargs)
-
-        self._add_axis_labels()
-
-        return self
+        pass
 
     def _map_bivariate(self, func, indices, **kwargs):
         """Draw a bivariate plot on the indicated axes."""
-        # This is a hack to handle the fact that new distribution plots don't add
-        # their artists onto the axes. This is probably superior in general, but
-        # we'll need a better way to handle it in the axisgrid functions.
-        from .distributions import histplot, kdeplot
-        if func is histplot or func is kdeplot:
-            self._extract_legend_handles = True
-
-        kws = kwargs.copy()  # Use copy as we insert other kwargs
-        for i, j in indices:
-            x_var = self.x_vars[j]
-            y_var = self.y_vars[i]
-            ax = self.axes[i, j]
-            if ax is None:  # i.e. we are in corner mode
-                continue
-            self._plot_bivariate(x_var, y_var, ax, func, **kws)
-        self._add_axis_labels()
-
-        if "hue" in signature(func).parameters:
-            self.hue_names = list(self._legend_data)
+        pass
 
     def _plot_bivariate(self, x_var, y_var, ax, func, **kwargs):
         """Draw a bivariate plot on the specified axes."""
-        if "hue" not in signature(func).parameters:
-            self._plot_bivariate_iter_hue(x_var, y_var, ax, func, **kwargs)
-            return
-
-        kwargs = kwargs.copy()
-        if str(func.__module__).startswith("seaborn"):
-            kwargs["ax"] = ax
-        else:
-            plt.sca(ax)
-
-        if x_var == y_var:
-            axes_vars = [x_var]
-        else:
-            axes_vars = [x_var, y_var]
-
-        if self._hue_var is not None and self._hue_var not in axes_vars:
-            axes_vars.append(self._hue_var)
-
-        data = self.data[axes_vars]
-        if self._dropna:
-            data = data.dropna()
-
-        x = data[x_var]
-        y = data[y_var]
-        if self._hue_var is None:
-            hue = None
-        else:
-            hue = data.get(self._hue_var)
-
-        if "hue" not in kwargs:
-            kwargs.update({
-                "hue": hue, "hue_order": self._hue_order, "palette": self._orig_palette,
-            })
-        func(x=x, y=y, **kwargs)
-
-        self._update_legend_data(ax)
+        pass
 
     def _plot_bivariate_iter_hue(self, x_var, y_var, ax, func, **kwargs):
         """Draw a bivariate plot while iterating over hue subsets."""
-        kwargs = kwargs.copy()
-        if str(func.__module__).startswith("seaborn"):
-            kwargs["ax"] = ax
-        else:
-            plt.sca(ax)
-
-        if x_var == y_var:
-            axes_vars = [x_var]
-        else:
-            axes_vars = [x_var, y_var]
-
-        hue_grouped = self.data.groupby(self.hue_vals, observed=True)
-        for k, label_k in enumerate(self._hue_order):
-
-            kws = kwargs.copy()
-
-            # Attempt to get data for this level, allowing for empty
-            try:
-                data_k = hue_grouped.get_group(label_k)
-            except KeyError:
-                data_k = pd.DataFrame(columns=axes_vars,
-                                      dtype=float)
-
-            if self._dropna:
-                data_k = data_k[axes_vars].dropna()
-
-            x = data_k[x_var]
-            y = data_k[y_var]
-
-            for kw, val_list in self.hue_kws.items():
-                kws[kw] = val_list[k]
-            kws.setdefault("color", self.palette[k])
-            if self._hue_var is not None:
-                kws["label"] = label_k
-
-            if str(func.__module__).startswith("seaborn"):
-                func(x=x, y=y, **kws)
-            else:
-                func(x, y, **kws)
-
-        self._update_legend_data(ax)
+        pass
 
     def _add_axis_labels(self):
         """Add labels to the left and bottom Axes."""
-        for ax, label in zip(self.axes[-1, :], self.x_vars):
-            ax.set_xlabel(label)
-        for ax, label in zip(self.axes[:, 0], self.y_vars):
-            ax.set_ylabel(label)
+        pass
 
     def _find_numeric_cols(self, data):
         """Find which variables in a DataFrame are numeric."""
-        numeric_cols = []
-        for col in data:
-            if variable_type(data[col]) == "numeric":
-                numeric_cols.append(col)
-        return numeric_cols
+        pass
 
 
 class JointGrid(_BaseGrid):
@@ -1733,10 +1217,7 @@ class JointGrid(_BaseGrid):
             plot_data = plot_data.dropna()
 
         def get_var(var):
-            vector = plot_data.get(var, None)
-            if vector is not None:
-                vector = vector.rename(p.variables.get(var, None))
-            return vector
+            pass
 
         self.x = get_var("x")
         self.y = get_var("y")
@@ -1768,10 +1249,7 @@ class JointGrid(_BaseGrid):
 
     def _inject_kwargs(self, func, kws, params):
         """Add params to kws if they are accepted by func."""
-        func_params = signature(func).parameters
-        for key, val in params.items():
-            if key in func_params:
-                kws.setdefault(key, val)
+        pass
 
     def plot(self, joint_func, marginal_func, **kwargs):
         """Draw the plot by passing functions for joint and marginal axes.
@@ -1795,9 +1273,7 @@ class JointGrid(_BaseGrid):
             Returns ``self`` for easy method chaining.
 
         """
-        self.plot_marginals(marginal_func, **kwargs)
-        self.plot_joint(joint_func, **kwargs)
-        return self
+        pass
 
     def plot_joint(self, func, **kwargs):
         """Draw a bivariate plot on the joint axes of the grid.

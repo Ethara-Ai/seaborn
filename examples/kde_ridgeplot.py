@@ -34,9 +34,7 @@ g.refline(y=0, linewidth=2, linestyle="-", color=None, clip_on=False)
 
 # Define and use a simple function to label the plot in axes coordinates
 def label(x, color, label):
-    ax = plt.gca()
-    ax.text(0, .2, label, fontweight="bold", color=color,
-            ha="left", va="center", transform=ax.transAxes)
+    pass
 
 
 g.map(label, "x")

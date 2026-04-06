@@ -65,81 +65,7 @@ def variable_type(
     var_type : 'numeric', 'categorical', or 'datetime'
         Name identifying the type of data in the vector.
     """
-
-    # If a categorical dtype is set, infer categorical
-    if isinstance(getattr(vector, 'dtype', None), pd.CategoricalDtype):
-        return VarType("categorical")
-
-    # Special-case all-na data, which is always "numeric"
-    if pd.isna(vector).all():
-        return VarType("numeric")
-
-    # Now drop nulls to simplify further type inference
-    vector = vector.dropna()
-
-    # Special-case binary/boolean data, allow caller to determine
-    # This triggers a numpy warning when vector has strings/objects
-    # https://github.com/numpy/numpy/issues/6784
-    # Because we reduce with .all(), we are agnostic about whether the
-    # comparison returns a scalar or vector, so we will ignore the warning.
-    # It triggers a separate DeprecationWarning when the vector has datetimes:
-    # https://github.com/numpy/numpy/issues/13548
-    # This is considered a bug by numpy and will likely go away.
-    with warnings.catch_warnings():
-        warnings.simplefilter(
-            action='ignore',
-            category=(FutureWarning, DeprecationWarning)  # type: ignore  # mypy bug?
-        )
-        if strict_boolean:
-            if isinstance(vector.dtype, pd.core.dtypes.base.ExtensionDtype):
-                boolean_dtypes = ["bool", "boolean"]
-            else:
-                boolean_dtypes = ["bool"]
-            boolean_vector = vector.dtype in boolean_dtypes
-        else:
-            try:
-                boolean_vector = bool(np.isin(vector, [0, 1]).all())
-            except TypeError:
-                # .isin comparison is not guaranteed to be possible under NumPy
-                # casting rules, depending on the (unknown) dtype of 'vector'
-                boolean_vector = False
-        if boolean_vector:
-            return VarType(boolean_type)
-
-    # Defer to positive pandas tests
-    if pd.api.types.is_numeric_dtype(vector):
-        return VarType("numeric")
-
-    if pd.api.types.is_datetime64_dtype(vector):
-        return VarType("datetime")
-
-    # --- If we get to here, we need to check the entries
-
-    # Check for a collection where everything is a number
-
-    def all_numeric(x):
-        for x_i in x:
-            if not isinstance(x_i, Number):
-                return False
-        return True
-
-    if all_numeric(vector):
-        return VarType("numeric")
-
-    # Check for a collection where everything is a datetime
-
-    def all_datetime(x):
-        for x_i in x:
-            if not isinstance(x_i, (datetime, np.datetime64)):
-                return False
-        return True
-
-    if all_datetime(vector):
-        return VarType("datetime")
-
-    # Otherwise, our final fallback is to consider things categorical
-
-    return VarType("categorical")
+    pass
 
 
 def categorical_order(vector: Series, order: list | None = None) -> list:
@@ -160,14 +86,4 @@ def categorical_order(vector: Series, order: list | None = None) -> list:
         Ordered list of category levels not including null values.
 
     """
-    if order is not None:
-        return order
-
-    if vector.dtype.name == "category":
-        order = list(vector.cat.categories)
-    else:
-        order = list(filter(pd.notnull, vector.unique()))
-        if variable_type(pd.Series(order)) == "numeric":
-            order.sort()
-
-    return order
+    pass

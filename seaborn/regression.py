@@ -31,37 +31,11 @@ class _LinearPlotter:
     """
     def establish_variables(self, data, **kws):
         """Extract variables from data or use directly."""
-        self.data = data
-
-        # Validate the inputs
-        any_strings = any([isinstance(v, str) for v in kws.values()])
-        if any_strings and data is None:
-            raise ValueError("Must pass `data` if using named variables.")
-
-        # Set the variables
-        for var, val in kws.items():
-            if isinstance(val, str):
-                vector = data[val]
-            elif isinstance(val, list):
-                vector = np.asarray(val)
-            else:
-                vector = val
-            if vector is not None and vector.shape != (1,):
-                vector = np.squeeze(vector)
-            if np.ndim(vector) > 1:
-                err = "regplot inputs must be 1d"
-                raise ValueError(err)
-            setattr(self, var, vector)
+        pass
 
     def dropna(self, *vars):
         """Remove observations with missing data."""
-        vals = [getattr(self, var) for var in vars]
-        vals = [v for v in vals if v is not None]
-        not_na = np.all(np.column_stack([pd.notnull(v) for v in vals]), axis=1)
-        for var in vars:
-            val = getattr(self, var)
-            if val is not None:
-                setattr(self, var, val[not_na])
+        pass
 
     def plot(self, ax):
         raise NotImplementedError
@@ -136,258 +110,52 @@ class _RegressionPlotter(_LinearPlotter):
     @property
     def scatter_data(self):
         """Data where each observation is a point."""
-        x_j = self.x_jitter
-        if x_j is None:
-            x = self.x
-        else:
-            x = self.x + np.random.uniform(-x_j, x_j, len(self.x))
-
-        y_j = self.y_jitter
-        if y_j is None:
-            y = self.y
-        else:
-            y = self.y + np.random.uniform(-y_j, y_j, len(self.y))
-
-        return x, y
+        pass
 
     @property
     def estimate_data(self):
         """Data with a point estimate and CI for each discrete x value."""
-        x, y = self.x_discrete, self.y
-        vals = sorted(np.unique(x))
-        points, cis = [], []
-
-        for val in vals:
-
-            # Get the point estimate of the y variable
-            _y = y[x == val]
-            est = self.x_estimator(_y)
-            points.append(est)
-
-            # Compute the confidence interval for this estimate
-            if self.x_ci is None:
-                cis.append(None)
-            else:
-                units = None
-                if self.x_ci == "sd":
-                    sd = np.std(_y)
-                    _ci = est - sd, est + sd
-                else:
-                    if self.units is not None:
-                        units = self.units[x == val]
-                    boots = algo.bootstrap(_y,
-                                           func=self.x_estimator,
-                                           n_boot=self.n_boot,
-                                           units=units,
-                                           seed=self.seed)
-                    _ci = utils.ci(boots, self.x_ci)
-                cis.append(_ci)
-
-        return vals, points, cis
+        pass
 
     def _check_statsmodels(self):
         """Check whether statsmodels is installed if any boolean options require it."""
-        options = "logistic", "robust", "lowess"
-        err = "`{}=True` requires statsmodels, an optional dependency, to be installed."
-        for option in options:
-            if getattr(self, option) and not _has_statsmodels:
-                raise RuntimeError(err.format(option))
+        pass
 
     def fit_regression(self, ax=None, x_range=None, grid=None):
         """Fit the regression model."""
-        self._check_statsmodels()
-
-        # Create the grid for the regression
-        if grid is None:
-            if self.truncate:
-                x_min, x_max = self.x_range
-            else:
-                if ax is None:
-                    x_min, x_max = x_range
-                else:
-                    x_min, x_max = ax.get_xlim()
-            grid = np.linspace(x_min, x_max, 100)
-        ci = self.ci
-
-        # Fit the regression
-        if self.order > 1:
-            yhat, yhat_boots = self.fit_poly(grid, self.order)
-        elif self.logistic:
-            from statsmodels.genmod.generalized_linear_model import GLM
-            from statsmodels.genmod.families import Binomial
-            yhat, yhat_boots = self.fit_statsmodels(grid, GLM,
-                                                    family=Binomial())
-        elif self.lowess:
-            ci = None
-            grid, yhat = self.fit_lowess()
-        elif self.robust:
-            from statsmodels.robust.robust_linear_model import RLM
-            yhat, yhat_boots = self.fit_statsmodels(grid, RLM)
-        elif self.logx:
-            yhat, yhat_boots = self.fit_logx(grid)
-        else:
-            yhat, yhat_boots = self.fit_fast(grid)
-
-        # Compute the confidence interval at each grid point
-        if ci is None:
-            err_bands = None
-        else:
-            err_bands = utils.ci(yhat_boots, ci, axis=0)
-
-        return grid, yhat, err_bands
+        pass
 
     def fit_fast(self, grid):
         """Low-level regression and prediction using linear algebra."""
-        def reg_func(_x, _y):
-            return np.linalg.pinv(_x).dot(_y)
-
-        X, y = np.c_[np.ones(len(self.x)), self.x], self.y
-        grid = np.c_[np.ones(len(grid)), grid]
-        yhat = grid.dot(reg_func(X, y))
-        if self.ci is None:
-            return yhat, None
-
-        beta_boots = algo.bootstrap(X, y,
-                                    func=reg_func,
-                                    n_boot=self.n_boot,
-                                    units=self.units,
-                                    seed=self.seed).T
-        yhat_boots = grid.dot(beta_boots).T
-        return yhat, yhat_boots
+        pass
 
     def fit_poly(self, grid, order):
         """Regression using numpy polyfit for higher-order trends."""
-        def reg_func(_x, _y):
-            return np.polyval(np.polyfit(_x, _y, order), grid)
-
-        x, y = self.x, self.y
-        yhat = reg_func(x, y)
-        if self.ci is None:
-            return yhat, None
-
-        yhat_boots = algo.bootstrap(x, y,
-                                    func=reg_func,
-                                    n_boot=self.n_boot,
-                                    units=self.units,
-                                    seed=self.seed)
-        return yhat, yhat_boots
+        pass
 
     def fit_statsmodels(self, grid, model, **kwargs):
         """More general regression function using statsmodels objects."""
-        import statsmodels.tools.sm_exceptions as sme
-        X, y = np.c_[np.ones(len(self.x)), self.x], self.y
-        grid = np.c_[np.ones(len(grid)), grid]
-
-        def reg_func(_x, _y):
-            err_classes = (sme.PerfectSeparationError,)
-            try:
-                with warnings.catch_warnings():
-                    if hasattr(sme, "PerfectSeparationWarning"):
-                        # statsmodels>=0.14.0
-                        warnings.simplefilter("error", sme.PerfectSeparationWarning)
-                        err_classes = (*err_classes, sme.PerfectSeparationWarning)
-                    yhat = model(_y, _x, **kwargs).fit().predict(grid)
-            except err_classes:
-                yhat = np.empty(len(grid))
-                yhat.fill(np.nan)
-            return yhat
-
-        yhat = reg_func(X, y)
-        if self.ci is None:
-            return yhat, None
-
-        yhat_boots = algo.bootstrap(X, y,
-                                    func=reg_func,
-                                    n_boot=self.n_boot,
-                                    units=self.units,
-                                    seed=self.seed)
-        return yhat, yhat_boots
+        pass
 
     def fit_lowess(self):
         """Fit a locally-weighted regression, which returns its own grid."""
-        from statsmodels.nonparametric.smoothers_lowess import lowess
-        grid, yhat = lowess(self.y, self.x).T
-        return grid, yhat
+        pass
 
     def fit_logx(self, grid):
         """Fit the model in log-space."""
-        X, y = np.c_[np.ones(len(self.x)), self.x], self.y
-        grid = np.c_[np.ones(len(grid)), np.log(grid)]
-
-        def reg_func(_x, _y):
-            _x = np.c_[_x[:, 0], np.log(_x[:, 1])]
-            return np.linalg.pinv(_x).dot(_y)
-
-        yhat = grid.dot(reg_func(X, y))
-        if self.ci is None:
-            return yhat, None
-
-        beta_boots = algo.bootstrap(X, y,
-                                    func=reg_func,
-                                    n_boot=self.n_boot,
-                                    units=self.units,
-                                    seed=self.seed).T
-        yhat_boots = grid.dot(beta_boots).T
-        return yhat, yhat_boots
+        pass
 
     def bin_predictor(self, bins):
         """Discretize a predictor by assigning value to closest bin."""
-        x = np.asarray(self.x)
-        if np.isscalar(bins):
-            percentiles = np.linspace(0, 100, bins + 2)[1:-1]
-            bins = np.percentile(x, percentiles)
-        else:
-            bins = np.ravel(bins)
-
-        dist = np.abs(np.subtract.outer(x, bins))
-        x_binned = bins[np.argmin(dist, axis=1)].ravel()
-
-        return x_binned, bins
+        pass
 
     def regress_out(self, a, b):
         """Regress b from a keeping a's original mean."""
-        a_mean = a.mean()
-        a = a - a_mean
-        b = b - b.mean()
-        b = np.c_[b]
-        a_prime = a - b.dot(np.linalg.pinv(b).dot(a))
-        return np.asarray(a_prime + a_mean).reshape(a.shape)
+        pass
 
     def plot(self, ax, scatter_kws, line_kws):
         """Draw the full plot."""
-        # Insert the plot label into the correct set of keyword arguments
-        if self.scatter:
-            scatter_kws["label"] = self.label
-        else:
-            line_kws["label"] = self.label
-
-        # Use the current color cycle state as a default
-        if self.color is None:
-            lines, = ax.plot([], [])
-            color = lines.get_color()
-            lines.remove()
-        else:
-            color = self.color
-
-        # Ensure that color is hex to avoid matplotlib weirdness
-        color = mpl.colors.rgb2hex(mpl.colors.colorConverter.to_rgb(color))
-
-        # Let color in keyword arguments override overall plot color
-        scatter_kws.setdefault("color", color)
-        line_kws.setdefault("color", color)
-
-        # Draw the constituent plots
-        if self.scatter:
-            self.scatterplot(ax, scatter_kws)
-
-        if self.fit_reg:
-            self.lineplot(ax, line_kws)
-
-        # Label the axes
-        if hasattr(self.x, "name"):
-            ax.set_xlabel(self.x.name)
-        if hasattr(self.y, "name"):
-            ax.set_ylabel(self.y.name)
+        pass
 
     def scatterplot(self, ax, kws):
         """Draw the data."""
@@ -594,13 +362,7 @@ def lmplot(
         facet_kws = {}
 
     def facet_kw_deprecation(key, val):
-        msg = (
-            f"{key} is deprecated from the `lmplot` function signature. "
-            "Please update your code to pass it using `facet_kws`."
-        )
-        if val is not None:
-            warnings.warn(msg, UserWarning)
-            facet_kws[key] = val
+        pass
 
     facet_kw_deprecation("sharex", sharex)
     facet_kw_deprecation("sharey", sharey)
@@ -637,9 +399,7 @@ def lmplot(
     facets.hue_kws = {"marker": markers}
 
     def update_datalim(data, x, y, ax, **kws):
-        xys = data[[x, y]].to_numpy().astype(float)
-        ax.update_datalim(xys, updatey=False)
-        ax.autoscale_view(scaley=False)
+        pass
 
     facets.map_dataframe(update_datalim, x=x, y=y)
 

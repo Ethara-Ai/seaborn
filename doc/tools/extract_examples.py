@@ -9,10 +9,7 @@ import nbformat
 
 def line_type(line):
 
-    if line.startswith("    "):
-        return "code"
-    else:
-        return "markdown"
+    pass
 
 
 def add_cell(nb, lines, cell_type):

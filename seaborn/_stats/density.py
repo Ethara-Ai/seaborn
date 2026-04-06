@@ -98,76 +98,27 @@ class KDE(Stat):
 
     def _check_var_list_or_boolean(self, param: str, grouping_vars: Any) -> None:
         """Do input checks on grouping parameters."""
-        value = getattr(self, param)
-        if not (
-            isinstance(value, bool)
-            or (isinstance(value, list) and all(isinstance(v, str) for v in value))
-        ):
-            param_name = f"{self.__class__.__name__}.{param}"
-            raise TypeError(f"{param_name} must be a boolean or list of strings.")
-        self._check_grouping_vars(param, grouping_vars, stacklevel=3)
+        pass
 
     def _fit(self, data: DataFrame, orient: str) -> gaussian_kde:
         """Fit and return a KDE object."""
-        # TODO need to handle singular data
-
-        fit_kws: dict[str, Any] = {"bw_method": self.bw_method}
-        if "weight" in data:
-            fit_kws["weights"] = data["weight"]
-        kde = gaussian_kde(data[orient], **fit_kws)
-        kde.set_bandwidth(kde.factor * self.bw_adjust)
-
-        return kde
+        pass
 
     def _get_support(self, data: DataFrame, orient: str) -> ndarray:
         """Define the grid that the KDE will be evaluated on."""
-        if self.gridsize is None:
-            return data[orient].to_numpy()
-
-        kde = self._fit(data, orient)
-        bw = np.sqrt(kde.covariance.squeeze())
-        gridmin = data[orient].min() - bw * self.cut
-        gridmax = data[orient].max() + bw * self.cut
-        return np.linspace(gridmin, gridmax, self.gridsize)
+        pass
 
     def _fit_and_evaluate(
         self, data: DataFrame, orient: str, support: ndarray
     ) -> DataFrame:
         """Transform single group by fitting a KDE and evaluating on a support grid."""
-        empty = pd.DataFrame(columns=[orient, "weight", "density"], dtype=float)
-        if len(data) < 2:
-            return empty
-        try:
-            kde = self._fit(data, orient)
-        except np.linalg.LinAlgError:
-            return empty
-
-        if self.cumulative:
-            s_0 = support[0]
-            density = np.array([kde.integrate_box_1d(s_0, s_i) for s_i in support])
-        else:
-            density = kde(support)
-
-        weight = data["weight"].sum()
-        return pd.DataFrame({orient: support, "weight": weight, "density": density})
+        pass
 
     def _transform(
         self, data: DataFrame, orient: str, grouping_vars: list[str]
     ) -> DataFrame:
         """Transform multiple groups by fitting KDEs and evaluating."""
-        empty = pd.DataFrame(columns=[*data.columns, "density"], dtype=float)
-        if len(data) < 2:
-            return empty
-        try:
-            support = self._get_support(data, orient)
-        except np.linalg.LinAlgError:
-            return empty
-
-        grouping_vars = [x for x in grouping_vars if data[x].nunique() > 1]
-        if not grouping_vars:
-            return self._fit_and_evaluate(data, orient, support)
-        groupby = GroupBy(grouping_vars)
-        return groupby.apply(data, self._fit_and_evaluate, orient, support)
+        pass
 
     def __call__(
         self, data: DataFrame, groupby: GroupBy, orient: str, scales: dict[str, Scale],

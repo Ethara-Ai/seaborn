@@ -96,8 +96,7 @@ class Est(Stat):
     ) -> DataFrame:
         # Needed because GroupBy.apply assumes func is DataFrame -> DataFrame
         # which we could probably make more general to allow Series return
-        res = estimator(data, var)
-        return pd.DataFrame([res])
+        pass
 
     def __call__(
         self, data: DataFrame, groupby: GroupBy, orient: str, scales: dict[str, Scale],

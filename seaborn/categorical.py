@@ -139,323 +139,67 @@ class _CategoricalPlotter(VectorPlotter):
         It can be removed after completion of the work.
 
         """
-        # The original categorical functions applied a palette to the categorical axis
-        # by default. We want to require an explicit hue mapping, to be more consistent
-        # with how things work elsewhere now. I don't think there's any good way to
-        # do this gently -- because it's triggered by the default value of hue=None,
-        # users would always get a warning, unless we introduce some sentinel "default"
-        # argument for this change. That's possible, but asking users to set `hue=None`
-        # on every call is annoying.
-        # We are keeping the logic for implementing the old behavior in with the current
-        # system so that (a) we can punt on that decision and (b) we can ensure that
-        # refactored code passes old tests.
-        default_behavior = color is None or palette is not None
-        if force_hue and "hue" not in self.variables and default_behavior:
-            self._redundant_hue = True
-            self.plot_data["hue"] = self.plot_data[self.orient]
-            self.variables["hue"] = self.variables[self.orient]
-            self.var_types["hue"] = "categorical"
-            hue_order = self.var_levels[self.orient]
-
-            # Because we convert the categorical axis variable to string,
-            # we need to update a dictionary palette too
-            if isinstance(palette, dict):
-                palette = {str(k): v for k, v in palette.items()}
-
-        else:
-            if "hue" in self.variables:
-                redundant = (self.plot_data["hue"] == self.plot_data[self.orient]).all()
-            else:
-                redundant = False
-            self._redundant_hue = redundant
-
-        # Previously, categorical plots had a trick where color= could seed the palette.
-        # Because that's an explicit parameterization, we are going to give it one
-        # release cycle with a warning before removing.
-        if "hue" in self.variables and palette is None and color is not None:
-            if not isinstance(color, str):
-                color = mpl.colors.to_hex(color)
-            palette = f"dark:{color}"
-            msg = (
-                "\n\nSetting a gradient palette using color= is deprecated and will be "
-                f"removed in v0.14.0. Set `palette='{palette}'` for the same effect.\n"
-            )
-            warnings.warn(msg, FutureWarning, stacklevel=3)
-
-        return palette, hue_order
+        pass
 
     def _palette_without_hue_backcompat(self, palette, hue_order):
         """Provide one cycle where palette= implies hue= when not provided"""
-        if "hue" not in self.variables and palette is not None:
-            msg = (
-                "\n\nPassing `palette` without assigning `hue` is deprecated "
-                f"and will be removed in v0.14.0. Assign the `{self.orient}` variable "
-                "to `hue` and set `legend=False` for the same effect.\n"
-            )
-            warnings.warn(msg, FutureWarning, stacklevel=3)
-
-            self.legend = False
-            self.plot_data["hue"] = self.plot_data[self.orient]
-            self.variables["hue"] = self.variables.get(self.orient)
-            self.var_types["hue"] = self.var_types.get(self.orient)
-
-            hue_order = self.var_levels.get(self.orient)
-            self._var_levels.pop("hue", None)
-
-        return hue_order
+        pass
 
     def _point_kwargs_backcompat(self, scale, join, kwargs):
         """Provide two cycles where scale= and join= work, but redirect to kwargs."""
-        if scale is not deprecated:
-            lw = mpl.rcParams["lines.linewidth"] * 1.8 * scale
-            mew = lw * .75
-            ms = lw * 2
-
-            msg = (
-                "\n\n"
-                "The `scale` parameter is deprecated and will be removed in v0.15.0. "
-                "You can now control the size of each plot element using matplotlib "
-                "`Line2D` parameters (e.g., `linewidth`, `markersize`, etc.)."
-                "\n"
-            )
-            warnings.warn(msg, stacklevel=3)
-            kwargs.update(linewidth=lw, markeredgewidth=mew, markersize=ms)
-
-        if join is not deprecated:
-            msg = (
-                "\n\n"
-                "The `join` parameter is deprecated and will be removed in v0.15.0."
-            )
-            if not join:
-                msg += (
-                    " You can remove the line between points with `linestyle='none'`."
-                )
-                kwargs.update(linestyle="")
-            msg += "\n"
-            warnings.warn(msg, stacklevel=3)
+        pass
 
     def _err_kws_backcompat(self, err_kws, errcolor, errwidth, capsize):
         """Provide two cycles where existing signature-level err_kws are handled."""
-        def deprecate_err_param(name, key, val):
-            if val is deprecated:
-                return
-            suggest = f"err_kws={{'{key}': {val!r}}}"
-            msg = (
-                f"\n\nThe `{name}` parameter is deprecated. And will be removed "
-                f"in v0.15.0. Pass `{suggest}` instead.\n"
-            )
-            warnings.warn(msg, FutureWarning, stacklevel=4)
-            err_kws[key] = val
-
-        if errcolor is not None:
-            deprecate_err_param("errcolor", "color", errcolor)
-        deprecate_err_param("errwidth", "linewidth", errwidth)
-
-        if capsize is None:
-            capsize = 0
-            msg = (
-                "\n\nPassing `capsize=None` is deprecated and will be removed "
-                "in v0.15.0. Pass `capsize=0` to disable caps.\n"
-            )
-            warnings.warn(msg, FutureWarning, stacklevel=3)
-
-        return err_kws, capsize
+        pass
 
     def _violin_scale_backcompat(self, scale, scale_hue, density_norm, common_norm):
         """Provide two cycles of backcompat for scale kwargs"""
-        if scale is not deprecated:
-            density_norm = scale
-            msg = (
-                "\n\nThe `scale` parameter has been renamed and will be removed "
-                f"in v0.15.0. Pass `density_norm={scale!r}` for the same effect."
-            )
-            warnings.warn(msg, FutureWarning, stacklevel=3)
-
-        if scale_hue is not deprecated:
-            common_norm = scale_hue
-            msg = (
-                "\n\nThe `scale_hue` parameter has been replaced and will be removed "
-                f"in v0.15.0. Pass `common_norm={not scale_hue}` for the same effect."
-            )
-            warnings.warn(msg, FutureWarning, stacklevel=3)
-
-        return density_norm, common_norm
+        pass
 
     def _violin_bw_backcompat(self, bw, bw_method):
         """Provide two cycles of backcompat for violin bandwidth parameterization."""
-        if bw is not deprecated:
-            bw_method = bw
-            msg = dedent(f"""\n
-                The `bw` parameter is deprecated in favor of `bw_method`/`bw_adjust`.
-                Setting `bw_method={bw!r}`, but please see docs for the new parameters
-                and update your code. This will become an error in seaborn v0.15.0.
-            """)
-            warnings.warn(msg, FutureWarning, stacklevel=3)
-        return bw_method
+        pass
 
     def _boxen_scale_backcompat(self, scale, width_method):
         """Provide two cycles of backcompat for scale kwargs"""
-        if scale is not deprecated:
-            width_method = scale
-            msg = (
-                "\n\nThe `scale` parameter has been renamed to `width_method` and "
-                f"will be removed in v0.15. Pass `width_method={scale!r}"
-            )
-            if scale == "area":
-                msg += ", but note that the result for 'area' will appear different."
-            else:
-                msg += " for the same effect."
-            warnings.warn(msg, FutureWarning, stacklevel=3)
-
-        return width_method
+        pass
 
     def _complement_color(self, color, base_color, hue_map):
         """Allow a color to be set automatically using a basis of comparison."""
-        if color == "gray":
-            msg = (
-                'Use "auto" to set automatic grayscale colors. From v0.14.0, '
-                '"gray" will default to matplotlib\'s definition.'
-            )
-            warnings.warn(msg, FutureWarning, stacklevel=3)
-            color = "auto"
-        elif color is None or color is default:
-            color = "auto"
-
-        if color != "auto":
-            return color
-
-        if hue_map.lookup_table is None:
-            if base_color is None:
-                return None
-            basis = [mpl.colors.to_rgb(base_color)]
-        else:
-            basis = [mpl.colors.to_rgb(c) for c in hue_map.lookup_table.values()]
-        unique_colors = np.unique(basis, axis=0)
-        light_vals = [rgb_to_hls(*rgb[:3])[1] for rgb in unique_colors]
-        lum = min(light_vals) * .6
-        return (lum, lum, lum)
+        pass
 
     def _map_prop_with_hue(self, name, value, fallback, plot_kws):
         """Support pointplot behavior of modifying the marker/linestyle with hue."""
-        if value is default:
-            value = plot_kws.pop(name, fallback)
-
-        if "hue" in self.variables:
-            levels = self._hue_map.levels
-            if isinstance(value, list):
-                mapping = {k: v for k, v in zip(levels, value)}
-            else:
-                mapping = {k: value for k in levels}
-        else:
-            mapping = {None: value}
-
-        return mapping
+        pass
 
     def _adjust_cat_axis(self, ax, axis):
         """Set ticks and limits for a categorical variable."""
-        # Note: in theory, this could happen in _attach for all categorical axes
-        # But two reasons not to do that:
-        # - If it happens before plotting, autoscaling messes up the plot limits
-        # - It would change existing plots from other seaborn functions
-        if self.var_types[axis] != "categorical":
-            return
-
-        # If both x/y data are empty, the correct way to set up the plot is
-        # somewhat undefined; because we don't add null category data to the plot in
-        # this case we don't *have* a categorical axis (yet), so best to just bail.
-        if self.plot_data[axis].empty:
-            return
-
-        # We can infer the total number of categories (including those from previous
-        # plots that are not part of the plot we are currently making) from the number
-        # of ticks, which matplotlib sets up while doing unit conversion. This feels
-        # slightly risky, as if we are relying on something that may be a matplotlib
-        # implementation detail. But I cannot think of a better way to keep track of
-        # the state from previous categorical calls (see GH2516 for context)
-        n = len(getattr(ax, f"get_{axis}ticks")())
-
-        if axis == "x":
-            ax.xaxis.grid(False)
-            ax.set_xlim(-.5, n - .5, auto=None)
-        else:
-            ax.yaxis.grid(False)
-            # Note limits that correspond to previously-inverted y axis
-            ax.set_ylim(n - .5, -.5, auto=None)
+        pass
 
     def _dodge_needed(self):
         """Return True when use of `hue` would cause overlaps."""
-        groupers = list({self.orient, "col", "row"} & set(self.variables))
-        if "hue" in self.variables:
-            orient = self.plot_data[groupers].value_counts()
-            paired = self.plot_data[[*groupers, "hue"]].value_counts()
-            return orient.size != paired.size
-        return False
+        pass
 
     def _dodge(self, keys, data):
         """Apply a dodge transform to coordinates in place."""
-        if "hue" not in self.variables:
-            # Short-circuit if hue variable was not assigned
-            # We could potentially warn when hue=None, dodge=True, user may be confused
-            # But I think it's fine to just treat it as a no-op.
-            return
-        hue_idx = self._hue_map.levels.index(keys["hue"])
-        n = len(self._hue_map.levels)
-        data["width"] /= n
-
-        full_width = data["width"] * n
-        offset = data["width"] * hue_idx + data["width"] / 2 - full_width / 2
-        data[self.orient] += offset
+        pass
 
     def _invert_scale(self, ax, data, vars=("x", "y")):
         """Undo scaling after computation so data are plotted correctly."""
-        for var in vars:
-            _, inv = _get_transform_functions(ax, var[0])
-            if var == self.orient and "width" in data:
-                hw = data["width"] / 2
-                data["edge"] = inv(data[var] - hw)
-                data["width"] = inv(data[var] + hw) - data["edge"].to_numpy()
-            for suf in ["", "min", "max"]:
-                if (col := f"{var}{suf}") in data:
-                    data[col] = inv(data[col])
+        pass
 
     def _configure_legend(self, ax, func, common_kws=None, semantic_kws=None):
-        if self.legend == "auto":
-            show_legend = not self._redundant_hue and self.input_format != "wide"
-        else:
-            show_legend = bool(self.legend)
-        if show_legend:
-            self.add_legend_data(ax, func, common_kws, semantic_kws=semantic_kws)
-            handles, _ = ax.get_legend_handles_labels()
-            if handles:
-                ax.legend(title=self.legend_title)
+        pass
 
     @property
     def _native_width(self):
         """Return unit of width separating categories on native numeric scale."""
-        # Categorical data always have a unit width
-        if self.var_types[self.orient] == "categorical":
-            return 1
-
-        # Otherwise, define the width as the smallest space between observations
-        unique_values = np.unique(self.comp_data[self.orient])
-        if len(unique_values) > 1:
-            native_width = np.nanmin(np.diff(unique_values))
-        else:
-            native_width = 1
-        return native_width
+        pass
 
     def _nested_offsets(self, width, dodge):
         """Return offsets for each hue level for dodged plots."""
-        offsets = None
-        if "hue" in self.variables and self._hue_map.levels is not None:
-            n_levels = len(self._hue_map.levels)
-            if dodge:
-                each_width = width / n_levels
-                offsets = np.linspace(0, width - each_width, n_levels)
-                offsets -= offsets.mean()
-            else:
-                offsets = np.zeros(n_levels)
-        return offsets
+        pass
 
     # Note that the plotting methods here aim (in most cases) to produce the
     # exact same artists as the original (pre 0.12) version of the code, so
@@ -471,48 +215,7 @@ class _CategoricalPlotter(VectorPlotter):
         plot_kws,
     ):
 
-        width = .8 * self._native_width
-        offsets = self._nested_offsets(width, dodge)
-
-        if jitter is True:
-            jlim = 0.1
-        else:
-            jlim = float(jitter)
-        if "hue" in self.variables and dodge and self._hue_map.levels is not None:
-            jlim /= len(self._hue_map.levels)
-        jlim *= self._native_width
-        jitterer = partial(np.random.uniform, low=-jlim, high=+jlim)
-
-        iter_vars = [self.orient]
-        if dodge:
-            iter_vars.append("hue")
-
-        ax = self.ax
-        dodge_move = jitter_move = 0
-
-        if "marker" in plot_kws and not MarkerStyle(plot_kws["marker"]).is_filled():
-            plot_kws.pop("edgecolor", None)
-
-        for sub_vars, sub_data in self.iter_data(iter_vars,
-                                                 from_comp_data=True,
-                                                 allow_empty=True):
-
-            ax = self._get_axes(sub_vars)
-
-            if offsets is not None and (offsets != 0).any():
-                dodge_move = offsets[sub_data["hue"].map(self._hue_map.levels.index)]
-
-            jitter_move = jitterer(size=len(sub_data)) if len(sub_data) > 1 else 0
-
-            adjusted_data = sub_data[self.orient] + dodge_move + jitter_move
-            sub_data[self.orient] = adjusted_data
-            self._invert_scale(ax, sub_data)
-
-            points = ax.scatter(sub_data["x"], sub_data["y"], color=color, **plot_kws)
-            if "hue" in self.variables:
-                points.set_facecolors(self._hue_map(sub_data["hue"]))
-
-        self._configure_legend(ax, _scatter_legend_artist, common_kws=plot_kws)
+        pass
 
     def plot_swarms(
         self,
@@ -522,71 +225,7 @@ class _CategoricalPlotter(VectorPlotter):
         plot_kws,
     ):
 
-        width = .8 * self._native_width
-        offsets = self._nested_offsets(width, dodge)
-
-        iter_vars = [self.orient]
-        if dodge:
-            iter_vars.append("hue")
-
-        ax = self.ax
-        point_collections = {}
-        dodge_move = 0
-
-        if "marker" in plot_kws and not MarkerStyle(plot_kws["marker"]).is_filled():
-            plot_kws.pop("edgecolor", None)
-
-        for sub_vars, sub_data in self.iter_data(iter_vars,
-                                                 from_comp_data=True,
-                                                 allow_empty=True):
-
-            ax = self._get_axes(sub_vars)
-
-            if offsets is not None:
-                dodge_move = offsets[sub_data["hue"].map(self._hue_map.levels.index)]
-
-            if not sub_data.empty:
-                sub_data[self.orient] = sub_data[self.orient] + dodge_move
-
-            self._invert_scale(ax, sub_data)
-
-            points = ax.scatter(sub_data["x"], sub_data["y"], color=color, **plot_kws)
-            if "hue" in self.variables:
-                points.set_facecolors(self._hue_map(sub_data["hue"]))
-
-            if not sub_data.empty:
-                point_collections[(ax, sub_data[self.orient].iloc[0])] = points
-
-        beeswarm = Beeswarm(width=width, orient=self.orient, warn_thresh=warn_thresh)
-        for (ax, center), points in point_collections.items():
-            if points.get_offsets().shape[0] > 1:
-
-                def draw(points, renderer, *, center=center):
-
-                    beeswarm(points, center)
-
-                    if self.orient == "y":
-                        scalex = False
-                        scaley = ax.get_autoscaley_on()
-                    else:
-                        scalex = ax.get_autoscalex_on()
-                        scaley = False
-
-                    # This prevents us from undoing the nice categorical axis limits
-                    # set in _adjust_cat_axis, because that method currently leave
-                    # the autoscale flag in its original setting. It may be better
-                    # to disable autoscaling there to avoid needing to do this.
-                    fixed_scale = self.var_types[self.orient] == "categorical"
-                    ax.update_datalim(points.get_datalim(ax.transData))
-                    if not fixed_scale and (scalex or scaley):
-                        ax.autoscale_view(scalex=scalex, scaley=scaley)
-
-                    super(points.__class__, points).draw(renderer)
-
-                points.draw = draw.__get__(points)
-
-        _draw_figure(ax.figure)
-        self._configure_legend(ax, _scatter_legend_artist, plot_kws)
+        pass
 
     def plot_boxes(
         self,
@@ -602,155 +241,7 @@ class _CategoricalPlotter(VectorPlotter):
         plot_kws,  # TODO rename user_kws?
     ):
 
-        iter_vars = ["hue"]
-        value_var = {"x": "y", "y": "x"}[self.orient]
-
-        def get_props(element, artist=mpl.lines.Line2D):
-            return normalize_kwargs(plot_kws.pop(f"{element}props", {}), artist)
-
-        if not fill and linewidth is None:
-            linewidth = mpl.rcParams["lines.linewidth"]
-        bootstrap = plot_kws.pop("bootstrap", mpl.rcParams["boxplot.bootstrap"])
-        plot_kws.setdefault("shownotches", plot_kws.pop("notch", False))
-
-        box_artist = mpl.patches.Rectangle if fill else mpl.lines.Line2D
-        props = {
-            "box": get_props("box", box_artist),
-            "median": get_props("median"),
-            "whisker": get_props("whisker"),
-            "flier": get_props("flier"),
-            "cap": get_props("cap"),
-        }
-
-        props["median"].setdefault("solid_capstyle", "butt")
-        props["whisker"].setdefault("solid_capstyle", "butt")
-        props["flier"].setdefault("markersize", fliersize)
-
-        orientation = {"x": "vertical", "y": "horizontal"}[self.orient]
-
-        ax = self.ax
-
-        for sub_vars, sub_data in self.iter_data(iter_vars,
-                                                 from_comp_data=True,
-                                                 allow_empty=False):
-
-            ax = self._get_axes(sub_vars)
-
-            grouped = sub_data.groupby(self.orient)[value_var]
-            positions = sorted(sub_data[self.orient].unique().astype(float))
-            value_data = [x.to_numpy() for _, x in grouped]
-            stats = pd.DataFrame(mpl.cbook.boxplot_stats(value_data, whis=whis,
-                                                         bootstrap=bootstrap))
-
-            orig_width = width * self._native_width
-            data = pd.DataFrame({self.orient: positions, "width": orig_width})
-            if dodge:
-                self._dodge(sub_vars, data)
-            if gap:
-                data["width"] *= 1 - gap
-            capwidth = plot_kws.get("capwidths", 0.5 * data["width"])
-
-            self._invert_scale(ax, data)
-            _, inv = _get_transform_functions(ax, value_var)
-            for stat in ["mean", "med", "q1", "q3", "cilo", "cihi", "whislo", "whishi"]:
-                stats[stat] = inv(stats[stat])
-            stats["fliers"] = stats["fliers"].map(inv)
-
-            linear_orient_scale = getattr(ax, f"get_{self.orient}scale")() == "linear"
-
-            maincolor = self._hue_map(sub_vars["hue"]) if "hue" in sub_vars else color
-            if fill:
-                boxprops = {
-                    "facecolor": maincolor, "edgecolor": linecolor, **props["box"]
-                }
-                medianprops = {"color": linecolor, **props["median"]}
-                whiskerprops = {"color": linecolor, **props["whisker"]}
-                flierprops = {"markeredgecolor": linecolor, **props["flier"]}
-                capprops = {"color": linecolor, **props["cap"]}
-            else:
-                boxprops = {"color": maincolor, **props["box"]}
-                medianprops = {"color": maincolor, **props["median"]}
-                whiskerprops = {"color": maincolor, **props["whisker"]}
-                flierprops = {"markeredgecolor": maincolor, **props["flier"]}
-                capprops = {"color": maincolor, **props["cap"]}
-
-            if linewidth is not None:
-                for prop_dict in [boxprops, medianprops, whiskerprops, capprops]:
-                    prop_dict.setdefault("linewidth", linewidth)
-
-            default_kws = dict(
-                bxpstats=stats.to_dict("records"),
-                positions=data[self.orient],
-                # Set width to 0 to avoid going out of domain
-                widths=data["width"] if linear_orient_scale else 0,
-                patch_artist=fill,
-                manage_ticks=False,
-                boxprops=boxprops,
-                medianprops=medianprops,
-                whiskerprops=whiskerprops,
-                flierprops=flierprops,
-                capprops=capprops,
-                # Added in matplotlib 3.10; see below
-                # orientation=orientation
-                **(
-                    {"vert": orientation == "vertical"}
-                    if _version_predates(mpl, "3.10.0")
-                    else {"orientation": orientation}
-                ),
-                # added in matplotlib 3.6.0; see below
-                # capwidths=capwidth,
-                **(
-                    {} if _version_predates(mpl, "3.6.0")
-                    else {"capwidths": capwidth}
-                )
-            )
-            boxplot_kws = {**default_kws, **plot_kws}
-            artists = ax.bxp(**boxplot_kws)
-
-            # Reset artist widths after adding so everything stays positive
-            ori_idx = ["x", "y"].index(self.orient)
-
-            if not linear_orient_scale:
-                for i, box in enumerate(data.to_dict("records")):
-                    p0 = box["edge"]
-                    p1 = box["edge"] + box["width"]
-
-                    if artists["boxes"]:
-                        box_artist = artists["boxes"][i]
-                        if fill:
-                            box_verts = box_artist.get_path().vertices.T
-                        else:
-                            box_verts = box_artist.get_data()
-                        box_verts[ori_idx][0] = p0
-                        box_verts[ori_idx][3:] = p0
-                        box_verts[ori_idx][1:3] = p1
-                        if not fill:
-                            # When fill is True, the data get changed in place
-                            box_artist.set_data(box_verts)
-                        ax.update_datalim(
-                            np.transpose(box_verts),
-                            updatex=self.orient == "x",
-                            updatey=self.orient == "y",
-                        )
-
-                    if artists["medians"]:
-                        verts = artists["medians"][i].get_xydata().T
-                        verts[ori_idx][:] = p0, p1
-                        artists["medians"][i].set_data(verts)
-
-                    if artists["caps"]:
-                        f_fwd, f_inv = _get_transform_functions(ax, self.orient)
-                        for line in artists["caps"][2 * i:2 * i + 2]:
-                            p0 = f_inv(f_fwd(box[self.orient]) - capwidth[i] / 2)
-                            p1 = f_inv(f_fwd(box[self.orient]) + capwidth[i] / 2)
-                            verts = line.get_xydata().T
-                            verts[ori_idx][:] = p0, p1
-                            line.set_data(verts)
-
-            ax.add_container(BoxPlotContainer(artists))
-
-        legend_artist = _get_patch_legend_artist(fill)
-        self._configure_legend(ax, legend_artist, boxprops)
+        pass
 
     def plot_boxens(
         self,
@@ -772,126 +263,7 @@ class _CategoricalPlotter(VectorPlotter):
         plot_kws,
     ):
 
-        iter_vars = [self.orient, "hue"]
-        value_var = {"x": "y", "y": "x"}[self.orient]
-
-        estimator = LetterValues(k_depth, outlier_prop, trust_alpha)
-
-        width_method_options = ["exponential", "linear", "area"]
-        _check_argument("width_method", width_method_options, width_method)
-
-        box_kws = plot_kws if box_kws is None else {**plot_kws, **box_kws}
-        flier_kws = {} if flier_kws is None else flier_kws.copy()
-        line_kws = {} if line_kws is None else line_kws.copy()
-
-        if linewidth is None:
-            if fill:
-                linewidth = 0.5 * mpl.rcParams["lines.linewidth"]
-            else:
-                linewidth = mpl.rcParams["lines.linewidth"]
-
-        ax = self.ax
-
-        for sub_vars, sub_data in self.iter_data(iter_vars,
-                                                 from_comp_data=True,
-                                                 allow_empty=False):
-
-            ax = self._get_axes(sub_vars)
-            _, inv_ori = _get_transform_functions(ax, self.orient)
-            _, inv_val = _get_transform_functions(ax, value_var)
-
-            # Statistics
-            lv_data = estimator(sub_data[value_var])
-            n = lv_data["k"] * 2 - 1
-            vals = lv_data["values"]
-
-            pos_data = pd.DataFrame({
-                self.orient: [sub_vars[self.orient]],
-                "width": [width * self._native_width],
-            })
-            if dodge:
-                self._dodge(sub_vars, pos_data)
-            if gap:
-                pos_data["width"] *= 1 - gap
-
-            # Letter-value boxes
-            levels = lv_data["levels"]
-            exponent = (levels - 1 - lv_data["k"]).astype(float)
-            if width_method == "linear":
-                rel_widths = levels + 1
-            elif width_method == "exponential":
-                rel_widths = 2 ** exponent
-            elif width_method == "area":
-                tails = levels < (lv_data["k"] - 1)
-                rel_widths = 2 ** (exponent - tails) / np.diff(lv_data["values"])
-
-            center = pos_data[self.orient].item()
-            widths = rel_widths / rel_widths.max() * pos_data["width"].item()
-
-            box_vals = inv_val(vals)
-            box_pos = inv_ori(center - widths / 2)
-            box_heights = inv_val(vals[1:]) - inv_val(vals[:-1])
-            box_widths = inv_ori(center + widths / 2) - inv_ori(center - widths / 2)
-
-            maincolor = self._hue_map(sub_vars["hue"]) if "hue" in sub_vars else color
-            flier_colors = {
-                "facecolor": "none", "edgecolor": ".45" if fill else maincolor
-            }
-            if fill:
-                cmap = light_palette(maincolor, as_cmap=True)
-                boxcolors = cmap(2 ** ((exponent + 2) / 3))
-            else:
-                boxcolors = maincolor
-
-            boxen = []
-            for i in range(n):
-                if self.orient == "x":
-                    xy = (box_pos[i], box_vals[i])
-                    w, h = (box_widths[i], box_heights[i])
-                else:
-                    xy = (box_vals[i], box_pos[i])
-                    w, h = (box_heights[i], box_widths[i])
-                boxen.append(Rectangle(xy, w, h))
-
-            if fill:
-                box_colors = {"facecolors": boxcolors, "edgecolors": linecolor}
-            else:
-                box_colors = {"facecolors": "none", "edgecolors": boxcolors}
-
-            collection_kws = {**box_colors, "linewidth": linewidth, **box_kws}
-            ax.add_collection(PatchCollection(boxen, **collection_kws), autolim=False)
-            ax.update_datalim(
-                np.column_stack([box_vals, box_vals]),
-                updatex=self.orient == "y",
-                updatey=self.orient == "x",
-            )
-
-            # Median line
-            med = lv_data["median"]
-            hw = pos_data["width"].item() / 2
-            if self.orient == "x":
-                x, y = inv_ori([center - hw, center + hw]), inv_val([med, med])
-            else:
-                x, y = inv_val([med, med]), inv_ori([center - hw, center + hw])
-            default_kws = {
-                "color": linecolor if fill else maincolor,
-                "solid_capstyle": "butt",
-                "linewidth": 1.25 * linewidth,
-            }
-            ax.plot(x, y, **{**default_kws, **line_kws})
-
-            # Outliers ("fliers")
-            if showfliers:
-                vals = inv_val(lv_data["fliers"])
-                pos = np.full(len(vals), inv_ori(pos_data[self.orient].item()))
-                x, y = (pos, vals) if self.orient == "x" else (vals, pos)
-                ax.scatter(x, y, **{**flier_colors, "s": 25, **flier_kws})
-
-        ax.autoscale_view(scalex=self.orient == "y", scaley=self.orient == "x")
-
-        legend_artist = _get_patch_legend_artist(fill)
-        common_kws = {**box_kws, "linewidth": linewidth, "edgecolor": linecolor}
-        self._configure_legend(ax, legend_artist, common_kws)
+        pass
 
     def plot_violins(
         self,
@@ -911,263 +283,7 @@ class _CategoricalPlotter(VectorPlotter):
         plot_kws,
     ):
 
-        iter_vars = [self.orient, "hue"]
-        value_var = {"x": "y", "y": "x"}[self.orient]
-
-        inner_options = ["box", "quart", "stick", "point", None]
-        _check_argument("inner", inner_options, inner, prefix=True)
-        _check_argument("density_norm", ["area", "count", "width"], density_norm)
-
-        if linewidth is None:
-            if fill:
-                linewidth = 1.25 * mpl.rcParams["patch.linewidth"]
-            else:
-                linewidth = mpl.rcParams["lines.linewidth"]
-
-        if inner is not None and inner.startswith("box"):
-            box_width = inner_kws.pop("box_width", linewidth * 4.5)
-            whis_width = inner_kws.pop("whis_width", box_width / 3)
-            marker = inner_kws.pop("marker", "_" if self.orient == "x" else "|")
-
-        kde = KDE(**kde_kws)
-        ax = self.ax
-        violin_data = []
-
-        # Iterate through all the data splits once to compute the KDEs
-        for sub_vars, sub_data in self.iter_data(iter_vars,
-                                                 from_comp_data=True,
-                                                 allow_empty=False):
-
-            sub_data["weight"] = sub_data.get("weights", 1)
-            stat_data = kde._transform(sub_data, value_var, [])
-
-            maincolor = self._hue_map(sub_vars["hue"]) if "hue" in sub_vars else color
-            if not fill:
-                linecolor = maincolor
-                maincolor = "none"
-            default_kws = dict(
-                facecolor=maincolor,
-                edgecolor=linecolor,
-                linewidth=linewidth,
-            )
-
-            violin_data.append({
-                "position": sub_vars[self.orient],
-                "observations": sub_data[value_var],
-                "density": stat_data["density"],
-                "support": stat_data[value_var],
-                "kwargs": {**default_kws, **plot_kws},
-                "sub_vars": sub_vars,
-                "ax": self._get_axes(sub_vars),
-            })
-
-        # Once we've computed all the KDEs, get statistics for normalization
-        def vars_to_key(sub_vars):
-            return tuple((k, v) for k, v in sub_vars.items() if k != self.orient)
-
-        norm_keys = [vars_to_key(violin["sub_vars"]) for violin in violin_data]
-        if common_norm:
-            common_max_density = np.nanmax([v["density"].max() for v in violin_data])
-            common_max_count = np.nanmax([len(v["observations"]) for v in violin_data])
-            max_density = {key: common_max_density for key in norm_keys}
-            max_count = {key: common_max_count for key in norm_keys}
-        else:
-            with warnings.catch_warnings():
-                # Ignore warning when all violins are singular; it's not important
-                warnings.filterwarnings('ignore', "All-NaN (slice|axis) encountered")
-                max_density = {
-                    key: np.nanmax([
-                        v["density"].max() for v in violin_data
-                        if vars_to_key(v["sub_vars"]) == key
-                    ]) for key in norm_keys
-                }
-            max_count = {
-                key: np.nanmax([
-                    len(v["observations"]) for v in violin_data
-                    if vars_to_key(v["sub_vars"]) == key
-                ]) for key in norm_keys
-            }
-
-        real_width = width * self._native_width
-
-        # Now iterate through the violins again to apply the normalization and plot
-        for violin in violin_data:
-
-            index = pd.RangeIndex(0, max(len(violin["support"]), 1))
-            data = pd.DataFrame({
-                self.orient: violin["position"],
-                value_var: violin["support"],
-                "density": violin["density"],
-                "width": real_width,
-            }, index=index)
-
-            if dodge:
-                self._dodge(violin["sub_vars"], data)
-            if gap:
-                data["width"] *= 1 - gap
-
-            # Normalize the density across the distribution(s) and relative to the width
-            norm_key = vars_to_key(violin["sub_vars"])
-            hw = data["width"] / 2
-            peak_density = violin["density"].max()
-            if np.isnan(peak_density):
-                span = 1
-            elif density_norm == "area":
-                span = data["density"] / max_density[norm_key]
-            elif density_norm == "count":
-                count = len(violin["observations"])
-                span = data["density"] / peak_density * (count / max_count[norm_key])
-            elif density_norm == "width":
-                span = data["density"] / peak_density
-            span = span * hw * (2 if split else 1)
-
-            # Handle split violins (i.e. asymmetric spans)
-            right_side = (
-                0 if "hue" not in self.variables
-                else self._hue_map.levels.index(violin["sub_vars"]["hue"]) % 2
-            )
-            if split:
-                offsets = (hw, span - hw) if right_side else (span - hw, hw)
-            else:
-                offsets = span, span
-
-            ax = violin["ax"]
-            _, invx = _get_transform_functions(ax, "x")
-            _, invy = _get_transform_functions(ax, "y")
-            inv_pos = {"x": invx, "y": invy}[self.orient]
-            inv_val = {"x": invx, "y": invy}[value_var]
-
-            linecolor = violin["kwargs"]["edgecolor"]
-
-            # Handle singular datasets (one or more observations with no variance
-            if np.isnan(peak_density):
-                pos = data[self.orient].iloc[0]
-                val = violin["observations"].mean()
-                if self.orient == "x":
-                    x, y = [pos - offsets[0], pos + offsets[1]], [val, val]
-                else:
-                    x, y = [val, val], [pos - offsets[0], pos + offsets[1]]
-                ax.plot(invx(x), invy(y), color=linecolor, linewidth=linewidth)
-                continue
-
-            # Plot the main violin body
-            plot_func = {"x": ax.fill_betweenx, "y": ax.fill_between}[self.orient]
-            plot_func(
-                inv_val(data[value_var]),
-                inv_pos(data[self.orient] - offsets[0]),
-                inv_pos(data[self.orient] + offsets[1]),
-                **violin["kwargs"]
-            )
-
-            # Adjust the observation data
-            obs = violin["observations"]
-            pos_dict = {self.orient: violin["position"], "width": real_width}
-            if dodge:
-                self._dodge(violin["sub_vars"], pos_dict)
-            if gap:
-                pos_dict["width"] *= (1 - gap)
-
-            # --- Plot the inner components
-            if inner is None:
-                continue
-
-            elif inner.startswith("point"):
-                pos = np.array([pos_dict[self.orient]] * len(obs))
-                if split:
-                    pos += (-1 if right_side else 1) * pos_dict["width"] / 2
-                x, y = (pos, obs) if self.orient == "x" else (obs, pos)
-                kws = {
-                    "color": linecolor,
-                    "edgecolor": linecolor,
-                    "s": (linewidth * 2) ** 2,
-                    "zorder": violin["kwargs"].get("zorder", 2) + 1,
-                    **inner_kws,
-                }
-                ax.scatter(invx(x), invy(y), **kws)
-
-            elif inner.startswith("stick"):
-                pos0 = np.interp(obs, data[value_var], data[self.orient] - offsets[0])
-                pos1 = np.interp(obs, data[value_var], data[self.orient] + offsets[1])
-                pos_pts = np.stack([inv_pos(pos0), inv_pos(pos1)])
-                val_pts = np.stack([inv_val(obs), inv_val(obs)])
-                segments = np.stack([pos_pts, val_pts]).transpose(2, 1, 0)
-                if self.orient == "y":
-                    segments = segments[:, :, ::-1]
-                kws = {
-                    "color": linecolor,
-                    "linewidth": linewidth / 2,
-                    **inner_kws,
-                }
-                lines = mpl.collections.LineCollection(segments, **kws)
-                ax.add_collection(lines, autolim=False)
-
-            elif inner.startswith("quart"):
-                stats = np.percentile(obs, [25, 50, 75])
-                pos0 = np.interp(stats, data[value_var], data[self.orient] - offsets[0])
-                pos1 = np.interp(stats, data[value_var], data[self.orient] + offsets[1])
-                pos_pts = np.stack([inv_pos(pos0), inv_pos(pos1)])
-                val_pts = np.stack([inv_val(stats), inv_val(stats)])
-                segments = np.stack([pos_pts, val_pts]).transpose(2, 0, 1)
-                if self.orient == "y":
-                    segments = segments[:, ::-1, :]
-                dashes = [(1.25, .75), (2.5, 1), (1.25, .75)]
-                for i, segment in enumerate(segments):
-                    kws = {
-                        "color": linecolor,
-                        "linewidth": linewidth,
-                        "dashes": dashes[i],
-                        **inner_kws,
-                    }
-                    ax.plot(*segment, **kws)
-
-            elif inner.startswith("box"):
-                stats = mpl.cbook.boxplot_stats(obs)[0]
-                pos = np.array(pos_dict[self.orient])
-                if split:
-                    pos += (-1 if right_side else 1) * pos_dict["width"] / 2
-                pos = [pos, pos], [pos, pos], [pos]
-                val = (
-                    [stats["whislo"], stats["whishi"]],
-                    [stats["q1"], stats["q3"]],
-                    [stats["med"]]
-                )
-                if self.orient == "x":
-                    (x0, x1, x2), (y0, y1, y2) = pos, val
-                else:
-                    (x0, x1, x2), (y0, y1, y2) = val, pos
-
-                if split:
-                    offset = (1 if right_side else -1) * box_width / 72 / 2
-                    dx, dy = (offset, 0) if self.orient == "x" else (0, -offset)
-                    trans = ax.transData + mpl.transforms.ScaledTranslation(
-                        dx, dy, ax.figure.dpi_scale_trans,
-                    )
-                else:
-                    trans = ax.transData
-                line_kws = {
-                    "color": linecolor,
-                    "transform": trans,
-                    **inner_kws,
-                    "linewidth": whis_width,
-                }
-                ax.plot(invx(x0), invy(y0), **line_kws)
-                line_kws["linewidth"] = box_width
-                ax.plot(invx(x1), invy(y1), **line_kws)
-                dot_kws = {
-                    "marker": marker,
-                    "markersize": box_width / 1.2,
-                    "markeredgewidth": box_width / 5,
-                    "transform": trans,
-                    **inner_kws,
-                    "markeredgecolor": "w",
-                    "markerfacecolor": "w",
-                    "color": linecolor,  # simplify tests
-                }
-                ax.plot(invx(x2), invy(y2), **dot_kws)
-
-        legend_artist = _get_patch_legend_artist(fill)
-        common_kws = {**plot_kws, "linewidth": linewidth, "edgecolor": linecolor}
-        self._configure_legend(ax, legend_artist, common_kws)
+        pass
 
     def plot_points(
         self,
@@ -1181,73 +297,7 @@ class _CategoricalPlotter(VectorPlotter):
         plot_kws,
     ):
 
-        agg_var = {"x": "y", "y": "x"}[self.orient]
-        iter_vars = ["hue"]
-
-        plot_kws = normalize_kwargs(plot_kws, mpl.lines.Line2D)
-        plot_kws.setdefault("linewidth", mpl.rcParams["lines.linewidth"] * 1.8)
-        plot_kws.setdefault("markeredgewidth", plot_kws["linewidth"] * 0.75)
-        plot_kws.setdefault("markersize", plot_kws["linewidth"] * np.sqrt(2 * np.pi))
-
-        markers = self._map_prop_with_hue("marker", markers, "o", plot_kws)
-        linestyles = self._map_prop_with_hue("linestyle", linestyles, "-", plot_kws)
-
-        base_positions = self.var_levels[self.orient]
-        if self.var_types[self.orient] == "categorical":
-            min_cat_val = int(self.comp_data[self.orient].min())
-            max_cat_val = int(self.comp_data[self.orient].max())
-            base_positions = [i for i in range(min_cat_val, max_cat_val + 1)]
-
-        n_hue_levels = 0 if self._hue_map.levels is None else len(self._hue_map.levels)
-        if dodge is True:
-            dodge = .025 * n_hue_levels
-
-        ax = self.ax
-
-        for sub_vars, sub_data in self.iter_data(iter_vars,
-                                                 from_comp_data=True,
-                                                 allow_empty=True):
-
-            ax = self._get_axes(sub_vars)
-
-            ori_axis = getattr(ax, f"{self.orient}axis")
-            transform, _ = _get_transform_functions(ax, self.orient)
-            positions = transform(ori_axis.convert_units(base_positions))
-            agg_data = sub_data if sub_data.empty else (
-                sub_data
-                .groupby(self.orient)
-                .apply(aggregator, agg_var, **groupby_apply_include_groups(False))
-                .reindex(pd.Index(positions, name=self.orient))
-                .reset_index()
-            )
-
-            if dodge:
-                hue_idx = self._hue_map.levels.index(sub_vars["hue"])
-                step_size = dodge / (n_hue_levels - 1)
-                offset = -dodge / 2 + step_size * hue_idx
-                agg_data[self.orient] += offset * self._native_width
-
-            self._invert_scale(ax, agg_data)
-
-            sub_kws = plot_kws.copy()
-            sub_kws.update(
-                marker=markers[sub_vars.get("hue")],
-                linestyle=linestyles[sub_vars.get("hue")],
-                color=self._hue_map(sub_vars["hue"]) if "hue" in sub_vars else color,
-            )
-
-            line, = ax.plot(agg_data["x"], agg_data["y"], **sub_kws)
-
-            sub_err_kws = err_kws.copy()
-            line_props = line.properties()
-            for prop in ["color", "linewidth", "alpha", "zorder"]:
-                sub_err_kws.setdefault(prop, line_props[prop])
-            if aggregator.error_method is not None:
-                self.plot_errorbars(ax, agg_data, capsize, sub_err_kws)
-
-        legend_artist = partial(mpl.lines.Line2D, [], [])
-        semantic_kws = {"hue": {"marker": markers, "linestyle": linestyles}}
-        self._configure_legend(ax, legend_artist, sub_kws, semantic_kws)
+        pass
 
     def plot_bars(
         self,
@@ -1262,102 +312,11 @@ class _CategoricalPlotter(VectorPlotter):
         plot_kws,
     ):
 
-        agg_var = {"x": "y", "y": "x"}[self.orient]
-        iter_vars = ["hue"]
-
-        ax = self.ax
-
-        if self._hue_map.levels is None:
-            dodge = False
-
-        if dodge and capsize is not None:
-            capsize = capsize / len(self._hue_map.levels)
-
-        if not fill:
-            plot_kws.setdefault("linewidth", 1.5 * mpl.rcParams["lines.linewidth"])
-
-        err_kws.setdefault("linewidth", 1.5 * mpl.rcParams["lines.linewidth"])
-
-        for sub_vars, sub_data in self.iter_data(iter_vars,
-                                                 from_comp_data=True,
-                                                 allow_empty=True):
-
-            ax = self._get_axes(sub_vars)
-
-            agg_data = sub_data if sub_data.empty else (
-                sub_data
-                .groupby(self.orient)
-                .apply(aggregator, agg_var, **groupby_apply_include_groups(False))
-                .reset_index()
-            )
-
-            agg_data["width"] = width * self._native_width
-            if dodge:
-                self._dodge(sub_vars, agg_data)
-            if gap:
-                agg_data["width"] *= 1 - gap
-
-            agg_data["edge"] = agg_data[self.orient] - agg_data["width"] / 2
-            self._invert_scale(ax, agg_data)
-
-            if self.orient == "x":
-                bar_func = ax.bar
-                kws = dict(
-                    x=agg_data["edge"], height=agg_data["y"], width=agg_data["width"]
-                )
-            else:
-                bar_func = ax.barh
-                kws = dict(
-                    y=agg_data["edge"], width=agg_data["x"], height=agg_data["width"]
-                )
-
-            main_color = self._hue_map(sub_vars["hue"]) if "hue" in sub_vars else color
-
-            # Set both color and facecolor for property cycle logic
-            kws["align"] = "edge"
-            if fill:
-                kws.update(color=main_color, facecolor=main_color)
-            else:
-                kws.update(color=main_color, edgecolor=main_color, facecolor="none")
-
-            bar_func(**{**kws, **plot_kws})
-
-            if aggregator.error_method is not None:
-                self.plot_errorbars(
-                    ax, agg_data, capsize,
-                    {"color": ".26" if fill else main_color, **err_kws}
-                )
-
-        legend_artist = _get_patch_legend_artist(fill)
-        self._configure_legend(ax, legend_artist, plot_kws)
+        pass
 
     def plot_errorbars(self, ax, data, capsize, err_kws):
 
-        var = {"x": "y", "y": "x"}[self.orient]
-        for row in data.to_dict("records"):
-
-            row = dict(row)
-            pos = np.array([row[self.orient], row[self.orient]])
-            val = np.array([row[f"{var}min"], row[f"{var}max"]])
-
-            if capsize:
-
-                cw = capsize * self._native_width / 2
-                scl, inv = _get_transform_functions(ax, self.orient)
-                cap = inv(scl(pos[0]) - cw), inv(scl(pos[1]) + cw)
-
-                pos = np.concatenate([
-                    [*cap, np.nan], pos, [np.nan, *cap]
-                ])
-                val = np.concatenate([
-                    [val[0], val[0], np.nan], val, [np.nan, val[-1], val[-1]],
-                ])
-
-            if self.orient == "x":
-                args = pos, val
-            else:
-                args = val, pos
-            ax.plot(*args, **err_kws)
+        pass
 
 
 class _CategoricalAggPlotter(_CategoricalPlotter):
@@ -2631,75 +1590,7 @@ def countplot(
     formatter=None, legend="auto", ax=None, **kwargs
 ):
 
-    if x is None and y is not None:
-        orient = "y"
-        x = 1 if list(y) else None
-    elif x is not None and y is None:
-        orient = "x"
-        y = 1 if list(x) else None
-    elif x is not None and y is not None:
-        raise TypeError("Cannot pass values for both `x` and `y`.")
-
-    p = _CategoricalAggPlotter(
-        data=data,
-        variables=dict(x=x, y=y, hue=hue),
-        order=order,
-        orient=orient,
-        color=color,
-        legend=legend,
-    )
-
-    if ax is None:
-        ax = plt.gca()
-
-    if p.plot_data.empty:
-        return ax
-
-    if dodge == "auto":
-        # Needs to be before scale_categorical changes the coordinate series dtype
-        dodge = p._dodge_needed()
-
-    if p.var_types.get(p.orient) == "categorical" or not native_scale:
-        p.scale_categorical(p.orient, order=order, formatter=formatter)
-
-    p._attach(ax, log_scale=log_scale)
-
-    # Deprecations to remove in v0.14.0.
-    hue_order = p._palette_without_hue_backcompat(palette, hue_order)
-    palette, hue_order = p._hue_backcompat(color, palette, hue_order)
-
-    saturation = saturation if fill else 1
-    p.map_hue(palette=palette, order=hue_order, norm=hue_norm, saturation=saturation)
-    color = _default_color(ax.bar, hue, color, kwargs, saturation)
-
-    count_axis = {"x": "y", "y": "x"}[p.orient]
-    if p.input_format == "wide":
-        p.plot_data[count_axis] = 1
-
-    _check_argument("stat", ["count", "percent", "probability", "proportion"], stat)
-    p.variables[count_axis] = stat
-    if stat != "count":
-        denom = 100 if stat == "percent" else 1
-        p.plot_data[count_axis] /= len(p.plot_data) / denom
-
-    aggregator = EstimateAggregator("sum", errorbar=None)
-
-    p.plot_bars(
-        aggregator=aggregator,
-        dodge=dodge,
-        width=width,
-        gap=gap,
-        color=color,
-        fill=fill,
-        capsize=0,
-        err_kws={},
-        plot_kws=kwargs,
-    )
-
-    p._add_axis_labels(ax)
-    p._adjust_cat_axis(ax, axis=p.orient)
-
-    return ax
+    pass
 
 
 countplot.__doc__ = dedent("""\
@@ -3299,121 +2190,23 @@ class Beeswarm:
 
     def beeswarm(self, orig_xyr):
         """Adjust x position of points to avoid overlaps."""
-        # In this method, `x` is always the categorical axis
-        # Center of the swarm, in point coordinates
-        midline = orig_xyr[0, 0]
-
-        # Start the swarm with the first point
-        swarm = np.atleast_2d(orig_xyr[0])
-
-        # Loop over the remaining points
-        for xyr_i in orig_xyr[1:]:
-
-            # Find the points in the swarm that could possibly
-            # overlap with the point we are currently placing
-            neighbors = self.could_overlap(xyr_i, swarm)
-
-            # Find positions that would be valid individually
-            # with respect to each of the swarm neighbors
-            candidates = self.position_candidates(xyr_i, neighbors)
-
-            # Sort candidates by their centrality
-            offsets = np.abs(candidates[:, 0] - midline)
-            candidates = candidates[np.argsort(offsets)]
-
-            # Find the first candidate that does not overlap any neighbors
-            new_xyr_i = self.first_non_overlapping_candidate(candidates, neighbors)
-
-            # Place it into the swarm
-            swarm = np.vstack([swarm, new_xyr_i])
-
-        return swarm
+        pass
 
     def could_overlap(self, xyr_i, swarm):
         """Return a list of all swarm points that could overlap with target."""
-        # Because we work backwards through the swarm and can short-circuit,
-        # the for-loop is faster than vectorization
-        _, y_i, r_i = xyr_i
-        neighbors = []
-        for xyr_j in reversed(swarm):
-            _, y_j, r_j = xyr_j
-            if (y_i - y_j) < (r_i + r_j):
-                neighbors.append(xyr_j)
-            else:
-                break
-        return np.array(neighbors)[::-1]
+        pass
 
     def position_candidates(self, xyr_i, neighbors):
         """Return a list of coordinates that might be valid by adjusting x."""
-        candidates = [xyr_i]
-        x_i, y_i, r_i = xyr_i
-        left_first = True
-        for x_j, y_j, r_j in neighbors:
-            dy = y_i - y_j
-            dx = np.sqrt(max((r_i + r_j) ** 2 - dy ** 2, 0)) * 1.05
-            cl, cr = (x_j - dx, y_i, r_i), (x_j + dx, y_i, r_i)
-            if left_first:
-                new_candidates = [cl, cr]
-            else:
-                new_candidates = [cr, cl]
-            candidates.extend(new_candidates)
-            left_first = not left_first
-        return np.array(candidates)
+        pass
 
     def first_non_overlapping_candidate(self, candidates, neighbors):
         """Find the first candidate that does not overlap with the swarm."""
-
-        # If we have no neighbors, all candidates are good.
-        if len(neighbors) == 0:
-            return candidates[0]
-
-        neighbors_x = neighbors[:, 0]
-        neighbors_y = neighbors[:, 1]
-        neighbors_r = neighbors[:, 2]
-
-        for xyr_i in candidates:
-
-            x_i, y_i, r_i = xyr_i
-
-            dx = neighbors_x - x_i
-            dy = neighbors_y - y_i
-            sq_distances = np.square(dx) + np.square(dy)
-
-            sep_needed = np.square(neighbors_r + r_i)
-
-            # Good candidate does not overlap any of neighbors which means that
-            # squared distance between candidate and any of the neighbors has
-            # to be at least square of the summed radii
-            good_candidate = np.all(sq_distances >= sep_needed)
-
-            if good_candidate:
-                return xyr_i
-
-        raise RuntimeError(
-            "No non-overlapping candidates found. This should not happen."
-        )
+        pass
 
     def add_gutters(self, points, center, trans_fwd, trans_inv):
         """Stop points from extending beyond their territory."""
-        half_width = self.width / 2
-        low_gutter = trans_inv(trans_fwd(center) - half_width)
-        off_low = points < low_gutter
-        if off_low.any():
-            points[off_low] = low_gutter
-        high_gutter = trans_inv(trans_fwd(center) + half_width)
-        off_high = points > high_gutter
-        if off_high.any():
-            points[off_high] = high_gutter
-
-        gutter_prop = (off_high + off_low).sum() / len(points)
-        if gutter_prop > self.warn_thresh:
-            msg = (
-                "{:.1%} of the points cannot be placed; you may want "
-                "to decrease the size of the markers or use stripplot."
-            ).format(gutter_prop)
-            warnings.warn(msg, UserWarning)
-
-        return points
+        pass
 
 
 BoxPlotArtists = namedtuple("BoxPlotArtists", "box median whiskers caps fliers mean")
@@ -3458,13 +2251,13 @@ class BoxPlotContainer:
         yield from (self[i] for i in range(len(self.boxes)))
 
     def get_label(self):
-        return self._label
+        pass
 
     def set_label(self, value):
-        self._label = value
+        pass
 
     def get_children(self):
-        return self._children
+        pass
 
     def remove(self):
         for child in self._children:

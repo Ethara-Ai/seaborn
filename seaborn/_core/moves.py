@@ -58,9 +58,7 @@ class Jitter(Move):
         rng = np.random.default_rng(self.seed)
 
         def jitter(data, col, scale):
-            noise = rng.uniform(-.5, +.5, len(data))
-            offsets = noise * scale
-            return data[col] + offsets
+            pass
 
         if self.width is default:
             width = 0.0 if self.x or self.y else 0.2
@@ -113,22 +111,15 @@ class Dodge(Move):
             groups = groups.dropna()
 
         def groupby_pos(s):
-            grouper = [groups[v] for v in [orient, "col", "row"] if v in data]
-            return s.groupby(grouper, sort=False, observed=True)
+            pass
 
         def scale_widths(w):
             # TODO what value to fill missing widths??? Hard problem...
             # TODO short circuit this if outer widths has no variance?
-            empty = 0 if self.empty == "fill" else w.mean()
-            filled = w.fillna(empty)
-            scale = filled.max()
-            norm = filled.sum()
-            if self.empty == "keep":
-                w = filled
-            return w / norm * scale
+            pass
 
         def widths_to_offsets(w):
-            return w.shift(1).fillna(0).cumsum() + (w - w.sum()) / 2
+            pass
 
         new_widths = groupby_pos(groups["width"]).transform(scale_widths)
         offsets = groupby_pos(new_widths).transform(widths_to_offsets)
@@ -167,18 +158,7 @@ class Stack(Move):
         # TODO should stack do something with ymin/ymax style marks?
         # Should there be an upstream conversion to baseline/height parameterization?
 
-        if df["baseline"].nunique() > 1:
-            err = "Stack move cannot be used when baselines are already heterogeneous"
-            raise RuntimeError(err)
-
-        other = {"x": "y", "y": "x"}[orient]
-        stacked_lengths = (df[other] - df["baseline"]).dropna().cumsum()
-        offsets = stacked_lengths.shift(1).fillna(0)
-
-        df[other] = stacked_lengths
-        df["baseline"] = df["baseline"] + offsets
-
-        return df
+        pass
 
     def __call__(
         self, data: DataFrame, groupby: GroupBy, orient: str, scales: dict[str, Scale],
@@ -249,16 +229,7 @@ class Norm(Move):
 
     def _norm(self, df, var):
 
-        if self.where is None:
-            denom_data = df[var]
-        else:
-            denom_data = df.query(self.where)[var]
-        df[var] = df[var] / denom_data.agg(self.func)
-
-        if self.percent:
-            df[var] = df[var] * 100
-
-        return df
+        pass
 
     def __call__(
         self, data: DataFrame, groupby: GroupBy, orient: str, scales: dict[str, Scale],
